@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -5 644 250" fill="none">
+<!-- A loose satin strip: broad folds, a turned underside and two cut ends. -->
+<g stroke="#432737" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+<defs><path id="strip" d="M18 161C85 198 134 210 181 170C210 146 217 104 258 95C291 88 317 112 345 103C372 95 373 61 353 49C331 35 301 51 307 73C313 98 358 121 397 124C453 129 495 83 544 92L594 107L582 121L585 139L538 123C495 113 457 160 399 156C352 154 294 127 280 88C265 47 296 12 334 16C388 20 410 65 384 108C372 128 349 140 319 132C290 125 281 118 262 126C237 137 232 176 200 199C148 237 79 230 8 193L25 182Z"/></defs>
+<use href="#strip" fill="#432737" stroke-width="14.3"/>
+<use href="#strip" fill="#00877C" stroke="#00877C" stroke-width="9.3"/> 
+<path d="M307 73C313 98 358 121 397 124C373 125 352 134 335 136C309 126 287 110 280 88C277 79 276 69 277 61C284 70 294 76 307 73Z" fill="#432737" fill-opacity=".24"/>
+<path d="M353 49C373 61 372 95 345 103C360 101 376 104 384 108C406 72 392 35 356 21C374 40 366 51 353 49Z" fill="#FFF4E3" fill-opacity=".22"/>
+<path d="M26 174C91 209 146 219 188 183M405 140C461 142 496 99 541 108" stroke="#FFF4E3" stroke-opacity=".5" stroke-width="2"/>
+<path d="M281 88C285 101 291 112 303 121M345 103C359 101 374 103 384 108"/>
+</g></svg>

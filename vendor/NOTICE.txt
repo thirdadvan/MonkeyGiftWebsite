@@ -1,0 +1,3 @@
+GSAP and ScrollTrigger v3.13.0, distributed from the official gsap npm package.
+Copyright GreenSock. License and usage terms: https://gsap.com/standard-license/
+The original license notices are retained in each minified source file.

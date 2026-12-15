@@ -1,0 +1,10 @@
+.bar nav { margin-left:auto; white-space:nowrap }
+.bar .brand { min-width:0 }
+.account-link { flex-shrink:0; white-space:nowrap }
+@media(max-width:760px){
+  .bar { display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.18rem .65rem;align-items:center }
+  .bar .brand { width:min(100%,245px);grid-template-columns:minmax(0,89fr) 13.6% minmax(0,398fr) }
+  .bar .brand .brand-roundel { width:100%;height:auto;margin-top:4% }
+  .bar nav { grid-row:2;grid-column:1 / -1;justify-self:start;margin:0;gap:1rem }
+  .account-link { grid-row:1; grid-column:2 }
+}

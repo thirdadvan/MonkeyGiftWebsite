@@ -1,0 +1,17 @@
+.product-card .gift-film {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 16 / 9;
+  align-self: center;
+  object-fit: contain;
+  background: #231e22;
+}
+.product-card .gift-details {
+  display: block;
+  align-self: center;
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+  color: inherit;
+  text-decoration: none;
+}
+.gift-details:focus-visible { outline-offset: -4px; }

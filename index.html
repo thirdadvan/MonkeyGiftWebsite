@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="only light">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffe8a6">
+  <meta name="description" content="Give someone a personalised puzzle game. Monkey Gift turns the stories and details you share into a gift they can play.">
+  <title>Monkey Gift | Personalised puzzle game gifts</title>
+  <script>
+    function isHomeEntry() {
+      return !location.hash || location.hash === '#home';
+    }
+    if (isHomeEntry()) history.scrollRestoration = 'manual';
+    window.addEventListener('pageshow', () => {
+      if (isHomeEntry()) window.scrollTo(0, 0);
+    });
+  </script>
+  <link rel="icon" href="./images/monkey.png">
+  <link rel="stylesheet" href="./style.css?v=alex-avatar-1">
+  <link rel="stylesheet" href="./media/gift-film-v1.css">
+  <link rel="stylesheet" href="./media/birthday-card-v1.css">
+  <link rel="stylesheet" href="./media/account-nav.css">
+  <style data-mg-yellow-loading>
+    #yellow-box-sample .sample-player{position:relative}
+    .mg-sample-loading{position:absolute;inset:0;z-index:2;display:grid;place-items:center;padding:.9rem;color:#422737;background:#f9e3a6;text-align:center}
+    .mg-sample-loading[hidden],.mg-sample-loading [hidden]{display:none}
+    .mg-sample-loading{overflow:hidden;isolation:isolate}
+    .mg-sample-curtain{--curtain-width:clamp(34rem,100vw,67.5rem);--hem-height:calc(var(--curtain-width) * 181 / 4344);z-index:0}
+    #yellow-box-sample .mg-sample-curtain::before,#yellow-box-sample .mg-sample-curtain::after{transform:scaleX(1.4);transform-origin:center center}
+    .mg-sample-loading-card{box-sizing:border-box;position:relative;z-index:1;width:min(17rem,100%);padding:1rem 1.1rem;background:#fff4e3;border:1px solid #432737;border-radius:14px;box-shadow:3px 4px 0 rgba(67,39,55,.24)}
+    .mg-sample-loading-logo{display:block;width:clamp(3.1rem,12vw,4.5rem);height:auto;margin:0 auto .65rem;object-fit:contain}
+    .mg-sample-loading-card p{margin:0 0 .65rem;font-size:clamp(.86rem,2.8vw,1rem);font-weight:650}
+    .mg-sample-loading-card progress{display:block;width:100%;height:.55rem;accent-color:#704747}
+    .mg-sample-loading-card button{margin-top:.75rem;border:1px solid currentColor;border-radius:999px;padding:.35rem .85rem;background:#fff5d5;color:inherit;cursor:pointer;font:inherit}
+    .mg-sample-direct{margin:.7rem 0 0}
+    .mg-sample-direct a{color:inherit;text-decoration:underline;text-underline-offset:.22em;font-weight:650}
+    .mg-sample-direct a:focus-visible,.mg-sample-loading-card button:focus-visible{outline:2px solid #432737;outline-offset:3px}
+    @media(prefers-reduced-motion:reduce){.mg-sample-loading-card progress{display:none}}
+  </style>
+
+<style data-mg-home-lang>
+.mg-site-lang[hidden]{display:none}
+.mg-site-lang{display:inline-flex;align-items:center;flex:none;gap:.1rem;border:1px solid var(--line,#cfc0ad);border-radius:999px;background:var(--cream,#fff7e9);color:var(--ink,#352831);padding:.13rem}
+.mg-site-lang button{display:inline-flex;min-height:34px;align-items:center;justify-content:center;border:0;border-radius:999px;background:transparent;color:inherit;font:inherit;font-weight:600;font-size:.78rem;line-height:1;padding:0 .5rem;cursor:pointer;white-space:nowrap}
+.mg-site-lang button[aria-pressed=true]{background:var(--cherry,#ab214b);color:#fff}
+.mg-site-lang button:focus-visible{outline:2px solid var(--teal,#006b65);outline-offset:2px}
+header .bar .mg-site-actions{display:flex;gap:.5rem;align-items:center;justify-content:flex-end;flex:none;min-width:0}
+header .bar .mg-site-actions .account-link{white-space:nowrap}
+@media(max-width:760px){header .bar .mg-site-actions{grid-row:1;grid-column:2;gap:.25rem}header .bar .mg-site-lang button{padding:0 .35rem;font-size:.72rem;min-height:30px}}
+</style>
+<script data-mg-home-lang>(()=>{
+const key='monkeygift.home-language.v1';
+const dict={"Monkey Gift | Personalised puzzle game gifts":"Monkey Gift\uff5c\u5b9a\u5236\u89e3\u8c1c\u6e38\u620f\u793c\u7269","Give someone a personalised puzzle game. Monkey Gift turns the stories and details you share into a gift they can play.":"\u9001\u4e00\u4efd\u53ef\u4ee5\u73a9\u7684\u793c\u7269\u3002Monkey Gift \u628a\u4f60\u4eec\u7684\u6545\u4e8b\u548c\u56de\u5fc6\u505a\u6210\u4e13\u5c5e\u89e3\u8c1c\u6e38\u620f\u3002","Monkey Gift home":"Monkey Gift \u9996\u9875","Main navigation":"\u4e3b\u5bfc\u822a","Our gifts":"\u793c\u7269","\u2190 Our gifts":"\u2190 \u8fd4\u56de\u793c\u7269","Shared Memory":"\u5171\u540c\u56de\u5fc6","Shared":"\u5171\u540c","Memory":"\u56de\u5fc6","Account":"\u6211\u7684\u8d26\u6237","Gift at a glance":"\u793c\u7269\u4e00\u89c8","Create this gift \u00b7 \u00a38":"\u5236\u4f5c\u8fd9\u4efd\u793c\u7269 \u00b7 \u00a38","A sunlit mountain beyond the meadows of western Sichuan.":"\u5ddd\u897f\u8349\u7538\u5c3d\u5934\uff0c\u4e00\u5ea7\u88ab\u9633\u5149\u7167\u4eae\u7684\u5c71\u3002","From":"\u9009\u81ea","When I Turned Around":"\u5f53\u6211\u56de\u5934\u65f6","The":"\u90a3\u4e2a","Yellow Box":"\u9ec4\u8272\u76d2\u5b50","A sixth birthday. A puppy in a yellow box. Ten years of ordinary evenings together.":"\u516d\u5c81\u751f\u65e5\uff0c\u9ec4\u8272\u76d2\u5b50\u91cc\u7684\u4e00\u53ea\u5c0f\u72d7\uff0c\u8fd8\u6709\u540e\u6765\u4e00\u8d77\u5ea6\u8fc7\u7684\u5341\u5e74\u5e73\u5e38\u591c\u665a\u3002","Loading The Yellow Box...":"\u6b63\u5728\u52a0\u8f7d\u300a\u90a3\u4e2a\u9ec4\u8272\u76d2\u5b50\u300b\u2026\u2026","Loading The Yellow Box":"\u6b63\u5728\u52a0\u8f7d\u300a\u90a3\u4e2a\u9ec4\u8272\u76d2\u5b50\u300b","Try again":"\u91cd\u8bd5","Play The Yellow Box \u00b7 Shared Memory fictional sample":"\u6e38\u73a9\u300a\u90a3\u4e2a\u9ec4\u8272\u76d2\u5b50\u300b\uff1a\u5171\u540c\u56de\u5fc6\u865a\u6784\u793a\u4f8b\uff08\u82f1\u6587\uff09","Open The Yellow Box directly":"\u76f4\u63a5\u6253\u5f00\u300a\u90a3\u4e2a\u9ec4\u8272\u76d2\u5b50\u300b","This sample game is created from a fictional questionnaire.":"\u8fd9\u6b3e\u793a\u4f8b\u6e38\u620f\u6839\u636e\u4e00\u4efd\u865a\u6784\u7684\u95ee\u5377\u5236\u4f5c\u800c\u6210\u3002","Who is the gift for?":"\u793c\u7269\u662f\u9001\u7ed9\u8c01\u7684\uff1f","Why give this gift now?":"\u4e3a\u4ec0\u4e48\u60f3\u5728\u8fd9\u4e2a\u65f6\u5019\u9001\u51fa\u793c\u7269\uff1f","Which moment would you revisit?":"\u4f60\u6700\u60f3\u91cd\u6e29\u54ea\u4e00\u523b\uff1f","What detail would they recognise?":"\u54ea\u4e2a\u7ec6\u8282\u5bf9\u65b9\u4e00\u770b\u5c31\u4f1a\u8ba4\u51fa\u6765\uff1f","What should the final message say?":"\u4f60\u60f3\u5728\u6700\u540e\u5bf9\u5bf9\u65b9\u8bf4\u4ec0\u4e48\uff1f","Every gift has":"\u6bcf\u4efd\u793c\u7269\u91cc\uff0c","a story.":"\u90fd\u6709\u4e00\u4e2a\u6545\u4e8b\u3002","More stories behind the gifts.":"\u770b\u770b\u5176\u4ed6\u793c\u7269\u80cc\u540e\u7684\u6545\u4e8b\u3002","Story 1 of 2":"\u6545\u4e8b 1 / 2","Story 2 of 2":"\u6545\u4e8b 2 / 2","Previous story":"\u4e0a\u4e00\u4e2a\u6545\u4e8b","Next story":"\u4e0b\u4e00\u4e2a\u6545\u4e8b","Gift recipient stories":"\u6536\u793c\u4eba\u7684\u6545\u4e8b","Story 1 of 2: A road trip remembered":"\u6545\u4e8b 1 / 2\uff1a\u91cd\u6e29\u4e00\u6bb5\u516c\u8def\u65c5\u884c","Story 2 of 2: A birthday surprise":"\u6545\u4e8b 2 / 2\uff1a\u4e00\u4efd\u751f\u65e5\u60ca\u559c","Enlarge the road trip scene":"\u653e\u5927\u516c\u8def\u65c5\u884c\u573a\u666f","Rain on a car windscreen and a folded road map on the dashboard.":"\u96e8\u843d\u5728\u6321\u98ce\u73bb\u7483\u4e0a\uff0c\u4eea\u8868\u53f0\u4e0a\u653e\u7740\u4e00\u5f20\u6298\u8d77\u7684\u5730\u56fe\u3002","Five days in western Sichuan. One unforgettable bend in the road. Their shared journey became a puzzle game made just for them.":"\u5ddd\u897f\u4e94\u5929\uff0c\u6709\u4e00\u4e2a\u5f2f\u59cb\u7ec8\u5fd8\u4e0d\u4e86\u3002\u4ed6\u4eec\u4e00\u8d77\u8d70\u8fc7\u7684\u90a3\u6bb5\u8def\uff0c\u53d8\u6210\u4e86\u4e00\u6b3e\u53ea\u4e3a\u4ed6\u4eec\u505a\u7684\u89e3\u8c1c\u6e38\u620f\u3002","A gift made for Alex":"\u9001\u7ed9 Alex \u7684\u793c\u7269","Made for Alex":"\u4e3a Alex \u5236\u4f5c","AI-generated placeholder portrait":"AI \u751f\u6210\u7684\u793a\u610f\u5934\u50cf","\u201cI\u2019d have thought one of the friends I went with had made this. How did you get it so close to what actually happened and what we saw?\u201d":"\u201c\u6211\u8fd8\u4ee5\u4e3a\u662f\u4e00\u8d77\u53bb\u7684\u670b\u53cb\u505a\u7684\u3002\u4f60\u4eec\u600e\u4e48\u80fd\u628a\u5f53\u65f6\u53d1\u751f\u7684\u4e8b\u3001\u770b\u5230\u7684\u666f\u90fd\u505a\u5f97\u8fd9\u4e48\u50cf\uff1f\u201d","Enlarge the birthday scene":"\u653e\u5927\u751f\u65e5\u573a\u666f","A birthday cake, a photo album and glowing lamps in the booth after a party.":"\u805a\u4f1a\u540e\u7684\u5361\u5ea7\u91cc\uff0c\u706f\u8fd8\u4eae\u7740\uff0c\u684c\u4e0a\u653e\u7740\u751f\u65e5\u86cb\u7cd5\u548c\u76f8\u518c\u3002","A Picture for Tonight":"\u7559\u7ed9\u4eca\u665a\u7684\u7167\u7247","A photo envelope, a room full of clues, and a birthday message waiting behind the final puzzle.":"\u4e00\u4e2a\u88c5\u7167\u7247\u7684\u4fe1\u5c01\uff0c\u6ee1\u5c4b\u7684\u7ebf\u7d22\uff0c\u8fd8\u6709\u85cf\u5728\u6700\u540e\u4e00\u9053\u8c1c\u9898\u80cc\u540e\u7684\u751f\u65e5\u795d\u798f\u3002","A gift made for Emma":"\u9001\u7ed9 Emma \u7684\u793c\u7269","Made for Emma":"\u4e3a Emma \u5236\u4f5c","\u201cWow, this is the most thoughtful gift I\u2019ve had in years!! I\u2019m so happy!\u201d":"\u201c\u54c7\uff0c\u8fd9\u662f\u6211\u8fd9\u51e0\u5e74\u6536\u5230\u8fc7\u6700\u7528\u5fc3\u7684\u793c\u7269\uff01\u592a\u5f00\u5fc3\u4e86\uff01\u201d","From your memory":"\u4ece\u4f60\u4eec\u7684\u56de\u5fc6\uff0c","to":"\u5230","their gift.":"TA \u7684\u4e13\u5c5e\u793c\u7269\u3002","Tell us your story":"\u544a\u8bc9\u6211\u4eec\u4f60\u4eec\u7684\u6545\u4e8b","Explore the examples, then complete the questionnaire. Tell us who the gift is for, a memory you share, and the words you\u2019d like to leave them.":"\u5148\u770b\u770b\u793a\u4f8b\uff0c\u518d\u586b\u5199\u95ee\u5377\u3002\u544a\u8bc9\u6211\u4eec\u793c\u7269\u8981\u9001\u7ed9\u8c01\u3001\u4f60\u4eec\u5171\u540c\u7ecf\u5386\u7684\u4e00\u4ef6\u4e8b\uff0c\u4ee5\u53ca\u4f60\u60f3\u7559\u7ed9\u5bf9\u65b9\u7684\u8bdd\u3002","Check, then pay":"\u786e\u8ba4\u540e\u4ed8\u6b3e","Review your personalised details and delivery email address, then pay \u00a38 as a one-time purchase. Your order is officially submitted once payment succeeds.":"\u786e\u8ba4\u5b9a\u5236\u5185\u5bb9\u548c\u6536\u4ef6\u90ae\u7bb1\u540e\uff0c\u4e00\u6b21\u6027\u652f\u4ed8 \u00a38\u3002\u4ed8\u6b3e\u6210\u529f\u5373\u6b63\u5f0f\u63d0\u4ea4\u8ba2\u5355\u3002","We make your gift":"\u6211\u4eec\u5236\u4f5c\u4f60\u7684\u793c\u7269","We turn your answers into a personalised memory escape room and send it to your order email address within 30 minutes of successful payment.":"\u6211\u4eec\u628a\u4f60\u7684\u7b54\u6848\u505a\u6210\u4e00\u95f4\u4e13\u5c5e\u56de\u5fc6\u5bc6\u5ba4\uff0c\u4ed8\u6b3e\u6210\u529f\u540e 30 \u5206\u949f\u5185\u53d1\u9001\u81f3\u8ba2\u5355\u90ae\u7bb1\u3002","Share the surprise":"\u628a\u60ca\u559c\u9001\u51fa\u53bb","Your email includes a game link and QR code. Share them with the friends who were part of that memory.":"\u90ae\u4ef6\u91cc\u6709\u6e38\u620f\u94fe\u63a5\u548c\u4e8c\u7ef4\u7801\uff0c\u53ef\u4ee5\u5206\u4eab\u7ed9\u548c\u4f60\u4e00\u8d77\u7ecf\u5386\u90a3\u6bb5\u56de\u5fc6\u7684\u670b\u53cb\u3002","What we\u2019ll ask you":"\u95ee\u5377\u4f1a\u95ee\u4ec0\u4e48","These five answers help us build the puzzles and write the message waiting at the end.":"\u8fd9\u4e94\u4e2a\u7b54\u6848\u4f1a\u7528\u6765\u8bbe\u8ba1\u8c1c\u9898\uff0c\u4ee5\u53ca\u5199\u4e0b\u6e38\u620f\u6700\u540e\u7b49\u7740\u5bf9\u65b9\u7684\u90a3\u6bb5\u8bdd\u3002","Open the questionnaire (English / \u4e2d\u6587) \u2192":"\u6253\u5f00\u95ee\u5377\uff08\u4e2d\u6587 / English\uff09 \u2192","Who is the gift for, and what do you usually call them?":"\u4f60\u8981\u628a\u793c\u7269\u9001\u7ed9\u8c01\uff1f\u4f60\u5e73\u65f6\u600e\u4e48\u79f0\u547c\u5bf9\u65b9\uff1f","Why would you like to give them this gift now?":"\u4e3a\u4ec0\u4e48\u60f3\u73b0\u5728\u9001\u8fd9\u4efd\u793c\u7269\uff1f","If you could revisit one moment together, which would you choose?":"\u5982\u679c\u80fd\u91cd\u6e29\u4f60\u4eec\u4e00\u8d77\u7ecf\u5386\u7684\u67d0\u4e00\u523b\uff0c\u4f60\u4f1a\u9009\u54ea\u4e00\u523b\uff1f","What detail from that moment would they recognise straight away?":"\u90a3\u4e00\u523b\u6709\u4ec0\u4e48\u7ec6\u8282\uff0c\u5bf9\u65b9\u4e00\u770b\u5c31\u4f1a\u8ba4\u51fa\u6765\uff1f","What would you like them to read after they solve the final puzzle?":"\u89e3\u5f00\u6700\u540e\u4e00\u9053\u8c1c\u9898\u540e\uff0c\u4f60\u60f3\u8ba9\u5bf9\u65b9\u8bfb\u5230\u4ec0\u4e48\uff1f","Common":"\u5e38\u89c1","questions":"\u95ee\u9898","How do I get help with my gift?":"\u793c\u7269\u9047\u5230\u95ee\u9898\uff0c\u600e\u4e48\u8054\u7cfb\u4f60\u4eec\uff1f","For game errors, access issues or refund requests, email":"\u5982\u9047\u5230\u6e38\u620f\u9519\u8bef\u3001\u8bbf\u95ee\u95ee\u9898\uff0c\u6216\u60f3\u7533\u8bf7\u9000\u6b3e\uff0c\u8bf7\u53d1\u90ae\u4ef6\u81f3","or message us on Instagram":"\uff0c\u6216\u5728 Instagram \u79c1\u4fe1",". We\u2019ll review the issue and help.":"\u3002\u6211\u4eec\u4f1a\u67e5\u770b\u5e76\u534f\u52a9\u5904\u7406\u3002","What if my gift hasn\u2019t arrived after 30 minutes?":"\u8d85\u8fc7 30 \u5206\u949f\u8fd8\u6ca1\u6536\u5230\u793c\u7269\u600e\u4e48\u529e\uff1f","Your gift is sent to your order email address within 30 minutes of successful payment. If it hasn\u2019t arrived, contact":"\u4ed8\u6b3e\u6210\u529f\u540e\uff0c\u793c\u7269\u4f1a\u5728 30 \u5206\u949f\u5185\u53d1\u5230\u8ba2\u5355\u90ae\u7bb1\u3002\u5982\u672a\u6536\u5230\uff0c\u8bf7\u8054\u7cfb","To be confirmed (\u5f85\u5b9a): how delayed deliveries are handled, including any remedy or refund.":"\u5f85\u5b9a\uff1a\u5ef6\u8fdf\u4ea4\u4ed8\u5982\u4f55\u5904\u7406\uff0c\u5305\u62ec\u8865\u6551\u63aa\u65bd\u6216\u9000\u6b3e\u3002","When can I request a refund?":"\u4ec0\u4e48\u60c5\u51b5\u4e0b\u53ef\u4ee5\u7533\u8bf7\u9000\u6b3e\uff1f","To be confirmed (\u5f85\u5b9a): eligible circumstances, the application deadline, and how refund requests are assessed and processed.":"\u5f85\u5b9a\uff1a\u9000\u6b3e\u9002\u7528\u60c5\u5f62\u3001\u7533\u8bf7\u65f6\u9650\uff0c\u4ee5\u53ca\u5ba1\u6838\u548c\u5904\u7406\u65b9\u5f0f\u3002","Can I cancel once production has started?":"\u5f00\u59cb\u5236\u4f5c\u540e\u8fd8\u80fd\u53d6\u6d88\u5417\uff1f","To be confirmed (\u5f85\u5b9a): whether cancellations are accepted after production begins, and any applicable conditions.":"\u5f85\u5b9a\uff1a\u5f00\u59cb\u5236\u4f5c\u540e\u662f\u5426\u53ef\u53d6\u6d88\uff0c\u4ee5\u53ca\u9002\u7528\u6761\u4ef6\u3002","How long do the game link and QR code stay valid?":"\u6e38\u620f\u94fe\u63a5\u548c\u4e8c\u7ef4\u7801\u7684\u6709\u6548\u671f\u662f\u591a\u4e45\uff1f","To be confirmed (\u5f85\u5b9a): the access period for the game link and QR code, and what happens when that period ends.":"\u5f85\u5b9a\uff1a\u6e38\u620f\u94fe\u63a5\u548c\u4e8c\u7ef4\u7801\u7684\u6709\u6548\u671f\uff0c\u4ee5\u53ca\u5230\u671f\u540e\u7684\u5904\u7406\u65b9\u5f0f\u3002","Is my gift link private?":"\u6211\u7684\u793c\u7269\u94fe\u63a5\u662f\u79c1\u5bc6\u7684\u5417\uff1f","To be confirmed (\u5f85\u5b9a): whether the delivered link is private, who can access it, and what happens if it is shared.":"\u5f85\u5b9a\uff1a\u4ea4\u4ed8\u94fe\u63a5\u662f\u5426\u79c1\u5bc6\u3001\u8c01\u80fd\u8bbf\u95ee\uff0c\u4ee5\u53ca\u5206\u4eab\u540e\u7684\u8bbf\u95ee\u89c4\u5219\u3002","Could my story or content be used in examples or promotion?":"\u6211\u7684\u6545\u4e8b\u6216\u5185\u5bb9\u4f1a\u88ab\u62ff\u6765\u505a\u793a\u4f8b\u6216\u5ba3\u4f20\u5417\uff1f","To be confirmed (\u5f85\u5b9a): whether customer content may be used in case studies or promotion, and how permission would be requested and recorded.":"\u5f85\u5b9a\uff1a\u5ba2\u6237\u5185\u5bb9\u662f\u5426\u53ef\u7528\u4e8e\u6848\u4f8b\u6216\u5ba3\u4f20\uff0c\u4ee5\u53ca\u5982\u4f55\u5f81\u5f97\u5e76\u8bb0\u5f55\u8bb8\u53ef\u3002","Their memory.":"\u4f60\u4eec\u7684\u56de\u5fc6\uff0c","Your gift.":"\u4f60\u7684\u5fc3\u610f\u3002","Tell us about a moment only you could give back.":"\u8bf4\u8bf4\u53ea\u6709\u4f60\u624d\u80fd\u5e26\u5bf9\u65b9\u56de\u53bb\u7684\u90a3\u4e00\u523b\u3002","Create your gift \u00b7 \u00a38":"\u5236\u4f5c\u4f60\u7684\u793c\u7269 \u00b7 \u00a38","Xiuyu introduces MonkeyGift":"\u79c0\u5b87\u4ecb\u7ecd Monkey Gift","Close video":"\u5173\u95ed\u89c6\u9891","Give them a game":"\u9001\u7ed9 TA \u4e00\u6b3e","made for them.":"\u4e13\u5c5e\u6e38\u620f\u3002","Tell us who you\u2019re celebrating. We\u2019ll make them a personalised puzzle game you can give as a gift, with a message from you waiting at the end.":"\u544a\u8bc9\u6211\u4eec\u4f60\u60f3\u4e3a\u8c01\u9001\u4e0a\u795d\u798f\u3002\u6211\u4eec\u4e3a TA \u505a\u4e00\u6b3e\u4e13\u5c5e\u89e3\u8c1c\u6e38\u620f\uff0c\u628a\u4f60\u60f3\u8bf4\u7684\u8bdd\u85cf\u5728\u6700\u540e\u3002","Play a message from Xiuyu":"\u64ad\u653e\u79c0\u5b87\u7684\u4ecb\u7ecd","Explore our gifts":"\u770b\u770b\u6211\u4eec\u7684\u793c\u7269","Raise the monkey\u2019s gift":"\u8ba9\u7334\u5b50\u4e3e\u8d77\u793c\u7269","A little mischief. A lot of meaning.":"\u4e00\u70b9\u5c0f\u8c03\u76ae\uff0c\u6ee1\u6ee1\u7684\u5fc3\u610f\u3002","Good memories.":"\u628a\u597d\u56de\u5fc6\uff0c","Great gifts.":"\u53d8\u6210\u597d\u793c\u7269\u3002","Something only they would recognise.":"\u53ea\u6709\u5bf9\u65b9\u624d\u8ba4\u5f97\u51fa\u7684\u7ec6\u8282\u3002","A surprise only you could give.":"\u53ea\u6709\u4f60\u624d\u9001\u5f97\u51fa\u7684\u60ca\u559c\u3002","Gameplay preview from three Shared Memory gifts":"\u4e09\u4efd\u5171\u540c\u56de\u5fc6\u793c\u7269\u7684\u6e38\u620f\u753b\u9762\u9884\u89c8","Choose a day you spent together. Give them an escape room set right there.":"\u6311\u4e00\u4e2a\u4f60\u4eec\u4e00\u8d77\u5ea6\u8fc7\u7684\u65e5\u5b50\uff0c\u9001 TA \u4e00\u573a\u53d1\u751f\u5728\u90a3\u4e00\u5929\u7684\u5bc6\u5ba4\u9003\u8131\u3002","Explore Shared Memory":"\u63a2\u7d22\u5171\u540c\u56de\u5fc6","A numbered wooden board divided into four pieces on a cutting bench.":"\u5de5\u4f5c\u53f0\u4e0a\uff0c\u4e00\u5757\u5e26\u6570\u5b57\u7684\u6728\u677f\u88ab\u5207\u6210\u56db\u5757\u3002","Birthday":"\u751f\u65e5","Escape":"\u5bc6\u5ba4","Hide your birthday wishes and a surprise gift inside the final puzzle. When they solve it, they\u2019ll discover both.":"\u628a\u751f\u65e5\u795d\u798f\u548c\u4e00\u4efd\u60ca\u559c\u85cf\u8fdb\u6700\u540e\u4e00\u9053\u8c1c\u9898\u3002\u89e3\u5f00\u65f6\uff0cTA \u4f1a\u4e24\u6837\u90fd\u6536\u5230\u3002","Coming soon":"\u5373\u5c06\u63a8\u51fa","Contact Monkey Gift on Instagram":"\u5728 Instagram \u8054\u7cfb Monkey Gift","Close":"\u5173\u95ed","Still loading. You can try again or open the game directly below.":"\u8fd8\u5728\u52a0\u8f7d\u3002\u4f60\u53ef\u4ee5\u91cd\u8bd5\uff0c\u6216\u7528\u4e0b\u65b9\u94fe\u63a5\u76f4\u63a5\u6253\u5f00\u6e38\u620f\u3002","The game could not load here. Try again or open it directly below.":"\u8fd9\u91cc\u6ca1\u80fd\u52a0\u8f7d\u6e38\u620f\u3002\u8bf7\u91cd\u8bd5\uff0c\u6216\u7528\u4e0b\u65b9\u94fe\u63a5\u76f4\u63a5\u6253\u5f00\u3002","Turn your favourite memory together into a personalised online escape room":"\u628a\u4f60\u4eec\u6700\u73cd\u7231\u7684\u5171\u540c\u56de\u5fc6\u505a\u6210\u4e00\u573a\u4e13\u5c5e\u7684\u7ebf\u4e0a\u5bc6\u5ba4\u9003\u8131\u3002","The game is created from your memory":"\u6e38\u620f\u6839\u636e\u4f60\u4eec\u7684\u56de\u5fc6\u5236\u4f5c","3 rooms \u00b7 around 11 light puzzles":"3 \u4e2a\u623f\u95f4 \u00b7 \u7ea6 11 \u9053\u8f7b\u677e\u5c0f\u8c1c\u9898","About 5\u20138 minutes to play":"\u6e38\u73a9\u65f6\u95f4\u7ea6 5\u20138 \u5206\u949f","30 minutes delivery":"30 \u5206\u949f\u5185\u9001\u8fbe","Play it online":"\u5728\u7ebf\u6e38\u73a9","Created from this questionnaire":"\u6e38\u620f\u7531\u8fd9\u4efd\u95ee\u5377\u5236\u4f5c\u800c\u6210","Dad.":"\u7238\u7238\u3002","It\u2019s been ten years since Dad gave me my dog. Even now, whenever Dad calls me for dinner, the dog comes running into the kitchen. He\u2019s slower these days, but he still usually beats me there. I want Dad to know how much those evenings mean to me.":"\u7238\u7238\u628a\u5c0f\u72d7\u9001\u7ed9\u6211\uff0c\u5df2\u7ecf\u662f\u5341\u5e74\u524d\u7684\u4e8b\u4e86\u3002\u76f4\u5230\u73b0\u5728\uff0c\u7238\u7238\u4e00\u53eb\u6211\u5403\u996d\uff0c\u5b83\u5c31\u5f80\u53a8\u623f\u8dd1\u3002\u5b83\u73b0\u5728\u8dd1\u5f97\u6162\u4e86\uff0c\u53ef\u5927\u591a\u6570\u65f6\u5019\u8fd8\u662f\u6bd4\u6211\u5148\u5230\u3002\u6211\u60f3\u8ba9\u7238\u7238\u77e5\u9053\uff0c\u90a3\u4e9b\u4e00\u8d77\u5ea6\u8fc7\u7684\u665a\u4e0a\u5bf9\u6211\u6709\u591a\u91cd\u8981\u3002","My sixth birthday, when Dad gave me a puppy in a yellow box. I remember that box better than I remember the cake. It was on the floor. I got down on my knees and went straight for the lid. Dad said, \u201cEasy,\u201d and I thought he was worried I\u2019d tear the paper.":"\u6211\u516d\u5c81\u751f\u65e5\u90a3\u5929\uff0c\u7238\u7238\u9001\u4e86\u6211\u4e00\u53ea\u5c0f\u72d7\uff0c\u88c5\u5728\u4e00\u4e2a\u9ec4\u8272\u7684\u76d2\u5b50\u91cc\u3002\u6bd4\u8d77\u751f\u65e5\u86cb\u7cd5\uff0c\u6211\u66f4\u8bb0\u5f97\u90a3\u4e2a\u76d2\u5b50\u3002\u5b83\u5c31\u653e\u5728\u5730\u677f\u4e0a\uff0c\u6211\u8dea\u4e0b\u6765\uff0c\u4f38\u624b\u5c31\u53bb\u6380\u76d6\u5b50\u3002\u7238\u7238\u8bf4\u4e86\u58f0\u201c\u6162\u70b9\u513f\u201d\uff0c\u6211\u8fd8\u4ee5\u4e3a\u4ed6\u6015\u6211\u628a\u5305\u88c5\u7eb8\u6495\u7834\u3002","The lid moved before I lifted it. A little nose poked through the gap, and for a second I actually held the box shut. I\u2019d asked for a dog so many times, and now that there was one right in front of me, I didn\u2019t know what to do with my hands. Dad sat down beside me and held the lid while I let the puppy sniff my fingers.":"\u6211\u8fd8\u6ca1\u6380\uff0c\u76d2\u76d6\u5c31\u81ea\u5df1\u52a8\u4e86\u4e00\u4e0b\u3002\u4e00\u4e2a\u5c0f\u9f3b\u5b50\u4ece\u7f1d\u91cc\u63a2\u51fa\u6765\uff0c\u6211\u7adf\u7136\u628a\u76d6\u5b50\u6309\u4f4f\u4e86\u4e00\u5c0f\u4f1a\u513f\u3002\u6211\u6c42\u4e86\u7238\u7238\u90a3\u4e48\u591a\u6b21\uff0c\u8bf4\u60f3\u517b\u53ea\u72d7\u3002\u771f\u6709\u4e00\u53ea\u5728\u773c\u524d\u4e86\uff0c\u6211\u53cd\u800c\u4e0d\u77e5\u9053\u624b\u8be5\u5f80\u54ea\u513f\u653e\u3002\u7238\u7238\u5728\u6211\u8eab\u8fb9\u5750\u4e0b\u6765\uff0c\u5e2e\u6211\u6276\u7740\u76d6\u5b50\uff0c\u6211\u624d\u628a\u624b\u6307\u4f38\u8fc7\u53bb\u8ba9\u5c0f\u72d7\u95fb\u3002","\u201cDad, I think this is the part I couldn\u2019t have understood at six. You weren\u2019t just giving me a surprise. You were giving us all those ordinary evenings after it.\u201d":"\u201c\u7238\u7238\uff0c\u6211\u60f3\uff0c\u516d\u5c81\u90a3\u5e74\u6211\u8fd8\u4e0d\u61c2\uff0c\u4f60\u9001\u6211\u7684\u4e0d\u53ea\u662f\u4e00\u4e2a\u60ca\u559c\uff0c\u8fd8\u6709\u540e\u6765\u6211\u4eec\u4e00\u8d77\u5ea6\u8fc7\u7684\u90a3\u4e9b\u5e73\u5e38\u591c\u665a\u3002\u201d"};
+const normalize=s=>s.trim().replace(/\u00a0/g,' ').replace(/\s+/g,' ').replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[\u2014\u2013\u2212]/g,'-').replace(/\(\s*\u5f85\u5b9a\s*\)/g,'(\u5f85\u5b9a)').replace(/^\S+ (?=Our gifts$)/,'\u2190 ').replace(/[\u2022\uff5c]/g,'\u00b7');
+const lookup=new Map(Object.entries(dict).map(([k,v])=>[normalize(k), v]));
+lookup.set(normalize('Play The Yellow Box \u2014 Shared Memory fictional sample'), lookup.get(normalize('Play The Yellow Box \u00b7 Shared Memory fictional sample')));
+lookup.set(normalize('Open the questionnaire (English / \u4e2d\u6587) \u2197'), lookup.get(normalize('Open the questionnaire (English / \u4e2d\u6587) \u2192')));
+
+let previous;
+try{previous=localStorage.getItem(key)}catch{}
+const explicit=new URLSearchParams(location.search).get('lang');
+let handoff;
+try{handoff=document.cookie.match(/(?:^|;\s*)mg_ui_lang=(en|zh)(?:;|$)/)?.[1]}catch{}
+const valid=v=>v==='zh'||v==='en';
+const initial=valid(explicit)?explicit:valid(previous)?previous:valid(handoff)?handoff:/^zh(?:-|_|$)/i.test(navigator.languages?.[0]||navigator.language||'')?'zh':'en';
+const root=document.documentElement;
+root.lang=initial==='zh'?'zh-CN':'en-GB';
+let locale=initial;
+const attrs=['aria-label','alt','title','content'];
+const annotation=[];
+const translated=(v)=>locale==='zh'?lookup.get(normalize(v))??v:v;
+const canTranslate=v=>lookup.has(normalize(v));
+window.monkeyGiftHomeTranslate=translated;
+document.addEventListener('DOMContentLoaded',()=>{
+const container=document.querySelector('.mg-site-lang');
+const questionnaire=[...document.querySelectorAll('a[href="/questionnaire/"],a[href="/checkout-preview/"]')];
+for(const el of document.querySelectorAll('body *, head title, head meta[name="description"]')){
+ if(el===container || el.closest('script,style,svg,.mg-site-lang'))continue;
+ for(const a of attrs){const v=el.getAttribute(a);if(v&&canTranslate(v))annotation.push(()=>el.setAttribute(a,translated(v)))}
+ for(const node of el.childNodes){if(node.nodeType!==3||!canTranslate(node.nodeValue)||el.closest('[data-yellow-message], .story-position'))continue;
+ const value=node.nodeValue; const v=value.trim();annotation.push(()=>{node.nodeValue=value.replace(v,()=>translated(v))})}
+}
+const liveNodes=[...document.querySelectorAll('[data-yellow-message],.story-position')];
+const knownLabels=new WeakMap();
+function syncLive(node) {
+ const raw=node.textContent.trim(); const old=knownLabels.get(node);
+ const k=(old && (raw===old || raw===lookup.get(normalize(old))))?old:raw;
+ const v=translated(k); if(v!==k || locale==='en'){if(node.textContent!==v)node.textContent=v}
+ knownLabels.set(node,k);
+}
+for(const node of liveNodes)new MutationObserver(()=>syncLive(node)).observe(node,{childList:true,characterData:true,subtree:true});
+function apply(next,remember=false){
+ locale=next;root.lang=locale==='zh'?'zh-CN':'en-GB';
+ annotation.forEach(f=>f());liveNodes.forEach(syncLive);
+ container.setAttribute('aria-label',next==='zh'?'\u7f51\u7ad9\u8bed\u8a00':'Website language');
+ for(const b of container.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.language===locale));
+ for(const link of questionnaire) {
+  const dest=new URL(link.href,location.href);
+  dest.searchParams.set('lang',locale);
+  link.setAttribute('href',dest.pathname+dest.search+dest.hash);
+ }
+ if(remember){
+  try{
+   const pageUrl=new URL(location.href);
+   if(pageUrl.searchParams.has('lang')){
+    pageUrl.searchParams.set('lang',locale);
+    history.replaceState(history.state,'',pageUrl);
+   }
+  }catch{}
+  try{localStorage.setItem(key,locale)}catch{}
+  try{document.cookie='mg_ui_lang='+locale+'; Path=/; Max-Age=31536000; SameSite=Lax; Secure'}catch{}
+ }
+
+}
+container.addEventListener('click',e=>{const b=e.target.closest('button[data-language]');if(b)apply(b.dataset.language,true)});
+container.hidden=false;apply(initial);
+});
+})();
+</script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#home" aria-label="Monkey Gift home"><img src="./images/brand-m.png" alt=""><img class="brand-roundel" src="./images/brand-roundel.png" width="64" height="64" alt=""><img src="./images/brand-nkey-gift.png" alt=""></a>
+      <nav aria-label="Main navigation"><a href="#gifts">Our gifts</a><a href="#shared-memory">Shared Memory</a></nav>
+      <div class="mg-site-actions"><div class="mg-site-lang" role="group" aria-label="Website language" hidden><button type="button" lang="zh-CN" data-language="zh">&#20013;&#25991;</button><button type="button" lang="en" data-language="en">English</button></div><a class="button account-link" href="/account/">Account</a></div>
+    </div>
+  </header>
+  <main>
+    <div id="shared-memory" tabindex="-1">
+      <section class="product-intro">
+        <div class="wrap product-grid">
+          <div>
+            <a class="back" href="#gifts">← Our gifts</a>
+            <h1>Shared <em>Memory</em></h1>
+            <p class="lead">Turn your favourite memory together into a personalised online escape room</p>
+            <ul class="memory-facts" aria-label="Gift at a glance">
+              <li>The game is created from your memory</li>
+              <li>3 rooms · around 11 light puzzles</li>
+              <li>About 5–8 minutes to play</li>
+            </ul>
+            <div class="memory-buy">
+              <a class="button" href="/checkout-preview/" aria-describedby="memory-delivery">Create this gift · £8 <span aria-hidden="true">↗</span></a>
+              <ul id="memory-delivery" class="memory-delivery">
+                <li>30 minutes delivery</li>
+                <li>Play it online</li>
+              </ul>
+            </div>
+          </div>
+          <figure class="print memory-print"><img src="./images/sichuan-mountain.webp" alt="A sunlit mountain beyond the meadows of western Sichuan."><figcaption>From <i>When I Turned Around</i></figcaption><span class="monkey-anchor intro-anchor" aria-hidden="true"></span></figure>
+        </div>
+      </section>
+      <section class="sample-gift wrap" id="yellow-box-sample" aria-labelledby="sample-heading">
+        <div class="sample-heading-row"><div><h2 id="sample-heading">The <em>Yellow Box</em></h2><p>A sixth birthday. A puppy in a yellow box. Ten years of ordinary evenings together.</p></div></div>
+        <div class="sample-player" data-yellow-player>
+          <div class="mg-sample-loading" data-yellow-loader hidden>
+            <div class="hero-curtain mg-sample-curtain" aria-hidden="true"></div>
+            <div class="mg-sample-loading-card">
+              <img class="mg-sample-loading-logo" src="./images/brand-roundel.png" width="72" height="72" alt="" aria-hidden="true">
+              <p data-yellow-message role="status" aria-live="polite">Loading The Yellow Box...</p>
+              <progress data-yellow-progress aria-label="Loading The Yellow Box"></progress>
+              <button type="button" data-yellow-retry hidden>Try again</button>
+            </div>
+          </div>
+          <iframe src="/play/yellow-box-demo/" title="Play The Yellow Box — Shared Memory fictional sample" loading="lazy" allow="fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        </div>
+        <p class="mg-sample-direct"><a href="/play/yellow-box-demo/">Open The Yellow Box directly <span aria-hidden="true">&#8599;</span></a></p>
+        <p class="sample-disclosure">This sample game is created from a fictional questionnaire.</p>
+        <div class="sample-source">
+          <details class="sample-questionnaire">
+            <summary>Created from this questionnaire</summary>
+            <dl>
+              <dt>Who is the gift for?</dt>
+              <dd>Dad.</dd>
+              <dt>Why give this gift now?</dt>
+              <dd>It’s been ten years since Dad gave me my dog. Even now, whenever Dad calls me for dinner, the dog comes running into the kitchen. He’s slower these days, but he still usually beats me there. I want Dad to know how much those evenings mean to me.</dd>
+              <dt>Which moment would you revisit?</dt>
+              <dd>My sixth birthday, when Dad gave me a puppy in a yellow box. I remember that box better than I remember the cake. It was on the floor. I got down on my knees and went straight for the lid. Dad said, “Easy,” and I thought he was worried I’d tear the paper.</dd>
+              <dt>What detail would they recognise?</dt>
+              <dd>The lid moved before I lifted it. A little nose poked through the gap, and for a second I actually held the box shut. I’d asked for a dog so many times, and now that there was one right in front of me, I didn’t know what to do with my hands. Dad sat down beside me and held the lid while I let the puppy sniff my fingers.</dd>
+              <dt>What should the final message say?</dt>
+              <dd>“Dad, I think this is the part I couldn’t have understood at six. You weren’t just giving me a surprise. You were giving us all those ordinary evenings after it.”</dd>
+            </dl>
+          </details>
+        </div>
+      </section>
+      <section class="examples wrap stories" aria-labelledby="examples-heading">
+        <div class="stories-heading"><div><h2 id="examples-heading">Every gift has <em>a story.</em></h2><p class="stories-intro">More stories behind the gifts.</p></div><span class="monkey-anchor story-anchor" aria-hidden="true"></span></div>
+        <div class="story-controls"><p class="story-position" aria-live="polite" aria-atomic="true">Story 1 of 2</p><div><button class="story-prev" type="button" aria-label="Previous story" aria-controls="story-track">←</button><button class="story-next" type="button" aria-label="Next story" aria-controls="story-track">→</button></div></div>
+        <div class="story-track" id="story-track" role="region" aria-label="Gift recipient stories" tabindex="0">
+          <article class="story-card" aria-label="Story 1 of 2: A road trip remembered">
+            <div class="story-visual" data-reaction-src="" data-reaction-captions=""><div class="story-photo-card"><a class="preview" href="./images/sichuan-road.webp" aria-label="Enlarge the road trip scene"><img src="./images/sichuan-road.webp" alt="Rain on a car windscreen and a folded road map on the dashboard."><span aria-hidden="true">+</span></a><h3>When I Turned Around</h3><p>Five days in western Sichuan. One unforgettable bend in the road. Their shared journey became a puzzle game made just for them.</p></div></div><div class="story-copy"><div class="gift-connection" aria-label="A gift made for Alex"><svg viewBox="0 0 200 45" aria-hidden="true"><path d="M3 30C45 2 120 5 188 26M175 13L190 26L171 31"/></svg><span>Made for Alex</span></div><figure class="story-review"><figcaption><span class="recipient-avatar avatar-one" aria-hidden="true"></span><span><strong>Alex Chen</strong></span></figcaption><blockquote>“I’d have thought one of the friends I went with had made this. How did you get it so close to what actually happened and what we saw?”</blockquote></figure></div>
+          </article>
+          <article class="story-card" aria-label="Story 2 of 2: A birthday surprise">
+            <div class="story-visual" data-reaction-src="" data-reaction-captions=""><div class="story-photo-card"><a class="preview" href="./images/birthday-booth.webp" aria-label="Enlarge the birthday scene"><img src="./images/birthday-booth.webp" alt="A birthday cake, a photo album and glowing lamps in the booth after a party."><span aria-hidden="true">+</span></a><h3>A Picture for Tonight</h3><p>A photo envelope, a room full of clues, and a birthday message waiting behind the final puzzle.</p></div></div><div class="story-copy"><div class="gift-connection" aria-label="A gift made for Emma"><svg viewBox="0 0 200 45" aria-hidden="true"><path d="M3 30C45 2 120 5 188 26M175 13L190 26L171 31"/></svg><span>Made for Emma</span></div><figure class="story-review"><figcaption><span class="recipient-avatar avatar-two" role="img" aria-label="AI-generated placeholder portrait"></span><span><strong>Emma Lin</strong></span></figcaption><blockquote>“Wow, this is the most thoughtful gift I’ve had in years!! I’m so happy!”</blockquote></figure></div>
+          </article>
+        </div>
+        
+      </section>
+      <section class="purchase-guide wrap" aria-labelledby="buy-heading">
+        
+        <h2 id="buy-heading">From your memory<br>to <em>their gift.</em></h2>
+        <ol class="purchase-steps">
+          <li><h3>Tell us your story</h3><p>Explore the examples, then complete the questionnaire. Tell us who the gift is for, a memory you share, and the words you’d like to leave them.</p></li>
+          <li><h3>Check, then pay</h3><p>Review your personalised details and delivery email address, then pay £8 as a one-time purchase. Your order is officially submitted once payment succeeds.</p></li>
+          <li><h3>We make your gift</h3><p>We turn your answers into a personalised memory escape room and send it to your order email address within 30 minutes of successful payment.</p></li>
+          <li><h3>Share the surprise</h3><p>Your email includes a game link and QR code. Share them with the friends who were part of that memory.</p></li>
+        </ol>
+</section>
+      <section class="questions" aria-labelledby="questions-heading">
+        <div class="wrap question-grid">
+          <div><div class="parcel" aria-hidden="true"><span></span></div><h2 id="questions-heading">What we’ll ask you</h2><p>These five answers help us build the puzzles and write the message waiting at the end.</p>
+          <a class="text-link" href="/questionnaire/">Open the questionnaire (English / 中文) ↗</a><span class="monkey-anchor question-anchor" aria-hidden="true"></span></div>
+          <ol>
+            <li>Who is the gift for, and what do you usually call them?</li>
+            <li>Why would you like to give them this gift now?</li>
+            <li>If you could revisit one moment together, which would you choose?</li>
+            <li>What detail from that moment would they recognise straight away?</li>
+            <li>What would you like them to read after they solve the final puzzle?</li>
+          </ol>
+        </div>
+      </section>
+
+
+
+      <section class="memory-faq wrap" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">Common <em>questions</em></h2>
+        <details><summary>How do I get help with my gift?</summary><p>For game errors, access issues or refund requests, email <a href="mailto:hello.monkeygift@gmail.com">hello.monkeygift@gmail.com</a> or message us on Instagram <a href="https://www.instagram.com/playmonkeygift/" target="_blank" rel="noopener">@playmonkeygift</a>. We’ll review the issue and help.</p></details>
+        <details><summary>What if my gift hasn’t arrived after 30 minutes?</summary><p>Your gift is sent to your order email address within 30 minutes of successful payment. If it hasn’t arrived, contact <a href="mailto:hello.monkeygift@gmail.com">hello.monkeygift@gmail.com</a>.</p><p class="policy-pending">To be confirmed (待定): how delayed deliveries are handled, including any remedy or refund.</p></details>
+        <details><summary>When can I request a refund?</summary><p class="policy-pending">To be confirmed (待定): eligible circumstances, the application deadline, and how refund requests are assessed and processed.</p></details>
+        <details><summary>Can I cancel once production has started?</summary><p class="policy-pending">To be confirmed (待定): whether cancellations are accepted after production begins, and any applicable conditions.</p></details>
+        <details><summary>How long do the game link and QR code stay valid?</summary><p class="policy-pending">To be confirmed (待定): the access period for the game link and QR code, and what happens when that period ends.</p></details>
+        <details><summary>Is my gift link private?</summary><p class="policy-pending">To be confirmed (待定): whether the delivered link is private, who can access it, and what happens if it is shared.</p></details>
+        <details><summary>Could my story or content be used in examples or promotion?</summary><p class="policy-pending">To be confirmed (待定): whether customer content may be used in case studies or promotion, and how permission would be requested and recorded.</p></details>
+      </section>
+      <section class="memory-finale" aria-labelledby="finale-heading"><div class="wrap finale-inner"><div><h2 id="finale-heading">Their memory.<br><em>Your gift.</em></h2><p>Tell us about a moment only you could give back.</p><a class="button" href="/checkout-preview/" aria-describedby="memory-delivery">Create your gift · £8 <span aria-hidden="true">↗</span></a></div><span class="monkey-anchor finale-anchor" aria-hidden="true"></span></div></section>
+      <div class="memory-guide" aria-hidden="true"><span class="memory-guide-pose"></span></div>
+    </div>
+    <div id="home" tabindex="-1">
+      <section class="hero">
+        <div class="designer-screen" hidden>
+          <video id="designer-video" controls playsinline preload="none" aria-label="Xiuyu introduces MonkeyGift"></video>
+          <button class="designer-close" type="button" aria-label="Close video">×</button>
+        </div>
+        <div class="hero-curtain" aria-hidden="true"></div>
+        <div class="wrap hero-inner">
+          <div class="hero-copy">
+            <h1>Give them a game<br><em>made for them.</em></h1>
+            <p class="lead">Tell us who you’re celebrating. We’ll make them a personalised puzzle game you can give as a gift, with a message from you waiting at the end.</p>
+            <button class="designer-play" type="button" aria-label="Play a message from Xiuyu" aria-controls="designer-video" title="Play a message from Xiuyu"><span aria-hidden="true"></span></button>
+            <a class="button" href="#gifts">Explore our gifts <span aria-hidden="true">↓</span></a>
+          </div>
+          <button class="mascot" type="button" aria-label="Raise the monkey’s gift" aria-pressed="false">
+            <span class="gift-pose" aria-hidden="true"></span>
+          </button>
+        </div>
+      </section>
+      <section class="gifts wrap" id="gifts" aria-labelledby="gifts-heading">
+        <div class="section-heading"><div><p class="eyebrow">A little mischief. A lot of meaning.</p><h2 id="gifts-heading">Good memories.<br><em>Great gifts.</em></h2></div><p>Something only they would recognise.<br>A surprise only you could give.</p></div>
+        <article class="product-card gift-box">
+          <img class="loose-ribbon" src="./images/unwrapped-ribbon.svg?v=4" alt="" aria-hidden="true">
+          <div class="box-interior">
+
+          <video class="gift-film" muted playsinline loop controls preload="none"
+            poster="./images/sichuan-mountain.webp" aria-label="Gameplay preview from three Shared Memory gifts"
+            src="./media/shared-memory-d0ea8411.mp4"></video>
+          <a class="gift-details" href="#shared-memory"><h3>Shared <em>Memory</em></h3><p>Choose a day you spent together. Give them an escape room set right there.</p><span class="memory-buy"><strong class="gift-cta">Explore Shared Memory <span aria-hidden="true">→</span></strong><span class="memory-price"><strong>£8</strong></span></span></a>
+          </div>
+        </article>
+        <article class="product-card birthday-card gift-box">
+          <img class="loose-ribbon" src="./images/unwrapped-ribbon.svg?v=4" alt="" aria-hidden="true">
+          <div class="box-interior">
+          <div class="birthday-cover" role="img" aria-label="A numbered wooden board divided into four pieces on a cutting bench.">
+            <div class="birthday-board" aria-hidden="true"><span>3</span><span>3</span><span>6</span><span>4</span></div>
+          </div>
+          <div class="gift-details"><h3>Birthday <em>Escape</em></h3><p>Hide your birthday wishes and a surprise gift inside the final puzzle. When they solve it, they’ll discover both.</p><strong class="coming-tag">Coming soon</strong></div>
+          </div>
+        </article>
+      </section>
+
+
+    </div>
+  </main>
+  <footer><div class="wrap footer-inner"><a href="#home">Monkey Gift</a><a href="https://www.instagram.com/playmonkeygift/" target="_blank" rel="noopener" class="footer-instagram" aria-label="Contact Monkey Gift on Instagram"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg><span>@playmonkeygift</span></a></div></footer>
+  <dialog aria-labelledby="photo-title"><div class="dialog-bar"><h2 id="photo-title"></h2><form method="dialog"><button autofocus>Close</button></form></div><img id="full-image" alt=""></dialog>
+  <script src="./vendor/gsap.min.js"></script>
+  <script src="./vendor/ScrollTrigger.min.js"></script>
+  <script src="./shared-memory.js" defer></script>
+  <script>
+    const hero = document.querySelector('.hero');
+    const curtain = hero.querySelector('.hero-curtain');
+    const screen = hero.querySelector('.designer-screen');
+    const intro = hero.querySelector('#designer-video');
+    const playIntro = hero.querySelector('.designer-play');
+    const closeIntro = hero.querySelector('.designer-close');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let opening;
+    let closing = false;
+
+    async function closeScreen() {
+      if (screen.hidden || closing) return;
+      closing = true;
+      intro.pause();
+      if (opening) {
+        opening.reverse();
+        try { await opening.finished; } catch { /* Return to the closed state. */ }
+        opening.cancel();
+        opening = null;
+      }
+      intro.currentTime = 0;
+      cancelAnimationFrame(videoPoseFrame);
+      showGiftFrame(0);
+      walkShift = 0;
+      mascot.style.translate = '';
+      mascot.dataset.cue = '';
+      mascot.setAttribute('aria-pressed', 'false');
+      hero.classList.remove('show-designer');
+      screen.hidden = true;
+      closing = false;
+      if (location.hash !== '#shared-memory') playIntro.focus({preventScroll: true});
+    }
+
+    playIntro.addEventListener('click', async () => {
+      const portrait = window.matchMedia('(max-width: 700px)').matches;
+      const clip = portrait ? 'xiuyu-introduction-portrait' : 'xiuyu-introduction';
+      const source = './media/' + clip + '.mp4';
+      if (intro.getAttribute('src') !== source) {
+        intro.poster = './images/' + clip + '.jpg';
+        intro.src = source;
+      }
+      screen.hidden = false;
+      hero.classList.add('show-designer');
+      closeIntro.focus({preventScroll: true});
+      // Give the inline player the tap before waiting for the curtain on mobile.
+      intro.play().catch(() => {});
+      intro.pause();
+      opening = curtain.animate(
+        [{transform: 'translateY(0)'}, {transform: 'translateY(-101%)'}],
+        {duration: reducedMotion.matches ? 0 : 850, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards'}
+      );
+      try { await opening.finished; } catch { return; }
+      if (closing || screen.hidden) return;
+      // Native controls remain available if the browser requires another tap.
+      intro.play().catch(() => {});
+    });
+    closeIntro.addEventListener('click', closeScreen);
+    intro.addEventListener('ended', closeScreen);
+    window.addEventListener('hashchange', closeScreen);
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !document.fullscreenElement) closeScreen();
+    });
+
+    const mascot = hero.querySelector('.mascot');
+    const giftPose = mascot.querySelector('.gift-pose');
+    // The original 24 fps sequence settles overhead at 69 and returns to its first pose at 107.
+    const overhead = 69;
+    const lastFrame = 107;
+    let frame = 0;
+    let giftAnimation;
+
+    function showGiftFrame(next) {
+      frame = next;
+      giftPose.style.backgroundPosition = (frame % 18) * 100 / 17 + '% ' + Math.floor(frame / 18) * 100 / 13 + '%';
+    }
+
+    mascot.addEventListener('click', () => {
+      cancelAnimationFrame(giftAnimation);
+      const raise = mascot.getAttribute('aria-pressed') === 'false';
+      mascot.setAttribute('aria-pressed', String(raise));
+      if (frame === lastFrame) frame = 0;
+      const from = frame;
+      const to = raise ? overhead : (frame < overhead ? 0 : lastFrame);
+      if (reducedMotion.matches) {
+        showGiftFrame(to);
+        return;
+      }
+      const start = performance.now();
+      function advance(now) {
+        const steps = Math.min(Math.abs(to - from), Math.floor((now - start) * 24 / 1000));
+        showGiftFrame(from + Math.sign(to - from) * steps);
+        if (frame !== to) giftAnimation = requestAnimationFrame(advance);
+      }
+      giftAnimation = requestAnimationFrame(advance);
+    });
+
+    // All acting beats and travel are derived from media time, including seeking.
+    let walkDistance = 0;
+    let walkShift = 0;
+    function measureWalk() {
+      walkDistance = Math.min(44, hero.clientWidth * .065);
+    }
+    function syncMonkeyToVideo() {
+      if (screen.hidden || closing) return;
+      cancelAnimationFrame(giftAnimation);
+      const t = intro.currentTime;
+      const finish = Number.isFinite(intro.duration) ? intro.duration : 27.3;
+      let next = 0;
+      let cue = '';
+      walkShift = 0;
+      const segment = (from, to, progress) => Math.round(from + (to-from)*Math.max(0,Math.min(1,progress)));
+      if (t >= 7 && t < 9) {
+        next = 108 + Math.min(47, Math.floor((t-7)*24));
+        if (t >= 7.35 && t < 8.6) cue = 'Me?';
+      } else if (t >= 9 && t < 10.5) {
+        next = segment(0, overhead, (t-9)/1.5);
+      } else if (t >= 10.5 && t < 11.3) {
+        next = segment(overhead, lastFrame, (t-10.5)/.8);
+      } else if (t >= 13 && t < 14.3) {
+        next = segment(0, overhead, (t-13)/1.3);
+      } else if (t >= 14.3 && t < 15.1) {
+        next = segment(overhead, lastFrame, (t-14.3)/.8);
+      } else if (t >= 11.3 && t < finish-2) {
+        // Short out-and-back strolls, separated by quiet gaze and nod beats.
+        const stroll = [[11.3, 1], [16.6, -1], [21, 1]].find(([start]) => t>=start && t<start+2 && start+2<=finish-2);
+        if (stroll) {
+          const elapsed = t-stroll[0];
+          next = 192 + Math.floor(elapsed*24)%48;
+          walkShift = stroll[1]*walkDistance*Math.sin(Math.PI*elapsed/2)**2;
+        } else {
+          next = 156 + Math.floor((t-11.3)*18)%36;
+        }
+      }
+      if (reducedMotion.matches) {
+        next = t>=9 && t<10.5 || t>=13 && t<14.3 ? overhead : 0;
+        cue = ''; walkShift = 0;
+      }
+      mascot.style.translate = walkShift + 'px 0';
+      mascot.dataset.cue = cue;
+      showGiftFrame(next);
+      mascot.setAttribute('aria-pressed', String(next > 0 && next <= overhead));
+    }
+    window.addEventListener('resize', () => { if (!screen.hidden) { measureWalk(); syncMonkeyToVideo(); } });
+    let videoPoseFrame;
+    function followVideo() {
+      syncMonkeyToVideo();
+      if (!intro.paused && !intro.ended) videoPoseFrame = requestAnimationFrame(followVideo);
+    }
+    intro.addEventListener('play', () => { measureWalk(); cancelAnimationFrame(videoPoseFrame); followVideo(); });
+    for (const event of ['timeupdate', 'seeked', 'pause']) intro.addEventListener(event, syncMonkeyToVideo);
+    intro.addEventListener('emptied', () => showGiftFrame(0));
+
+    const film = document.querySelector('.gift-film');
+    if (film && 'IntersectionObserver' in window) {
+      let visible = false;
+      let manuallyPaused = false;
+      function updateFilm() {
+        if (!visible || document.hidden) {
+          film.pause();
+        } else if (!reducedMotion.matches && !manuallyPaused) {
+          film.play().catch(() => {});
+        }
+      }
+      film.addEventListener('pause', () => {
+        if (visible && !document.hidden) manuallyPaused = true;
+      });
+      film.addEventListener('play', () => { manuallyPaused = false; });
+      new IntersectionObserver(([entry]) => {
+        visible = entry.intersectionRatio >= 0.45;
+        updateFilm();
+      }, { threshold: [0, 0.45] }).observe(film);
+      document.addEventListener('visibilitychange', updateFilm);
+    }
+    const dialog = document.querySelector('dialog');
+    for (const preview of document.querySelectorAll('.preview')) {
+      preview.addEventListener('click', event => {
+        if (!dialog.showModal || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        const image = document.getElementById('full-image');
+        image.src = preview.href;
+        image.alt = preview.querySelector('img').alt;
+        document.getElementById('photo-title').textContent = preview.closest('article').querySelector('h3').textContent;
+        dialog.showModal();
+      });
+    }
+    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    function updateTitle() {
+      document.title = location.hash === '#shared-memory' ? 'Shared Memory | Monkey Gift' : 'Monkey Gift | Personalised puzzle game gifts';
+    }
+    window.addEventListener('hashchange', updateTitle);
+    updateTitle();
+  </script>
+  <script data-mg-yellow-loading>
+    (() => {
+      const player = document.querySelector('[data-yellow-player]');
+      if (!player) return;
+      const frame = player.querySelector('iframe');
+      const loader = player.querySelector('[data-yellow-loader]');
+      const message = loader.querySelector('[data-yellow-message]');
+      const progress = loader.querySelector('progress');
+      const retry = loader.querySelector('button');
+      const expected = new URL(frame.getAttribute('src'), location.href);
+      let ready = false, timer = 0, readinessPoll = 0, observer;
+      const hasGame = () => {
+        try {
+          const doc = frame.contentDocument;
+          return doc && doc.documentElement.dataset.mgSampleReady === 'true' &&
+            frame.contentWindow.location.pathname === expected.pathname &&
+            doc.title.trim() === 'The Yellow Box' &&
+            Boolean(doc.getElementById('app')?.firstElementChild);
+        } catch (_) { return false; }
+      };
+      const loaded = () => {
+        if (ready) return;
+        ready = true;
+        clearInterval(readinessPoll);
+        clearTimeout(timer);
+        observer?.disconnect();
+        frame.removeAttribute('aria-hidden');
+        frame.removeAttribute('tabindex');
+        player.removeAttribute('aria-busy');
+        if (loader.hidden || !loader.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          loader.hidden = true;
+        } else {
+          const lift = loader.animate(
+            [{ transform: 'translateY(0)' }, { transform: 'translateY(-101%)' }],
+            { duration: 420, easing: 'cubic-bezier(.56,.08,.27,1)', fill: 'both' }
+          );
+          lift.onfinish = () => { loader.hidden = true; lift.cancel(); };
+        }
+      };
+      const show = (label, busy, canRetry) => {
+        message.textContent = label;
+        progress.hidden = !busy;
+        retry.hidden = !canRetry;
+        loader.hidden = false;
+        if (busy) player.setAttribute('aria-busy', 'true');
+        else player.removeAttribute('aria-busy');
+        frame.setAttribute('aria-hidden', 'true');
+        frame.setAttribute('tabindex', '-1');
+      };
+      const slow = () => show('Still loading. You can try again or open the game directly below.', true, true);
+      const arm = () => {
+        clearTimeout(timer);
+        if (ready || hasGame()) return loaded();
+        show('Loading The Yellow Box...', true, false);
+        clearInterval(readinessPoll);
+        readinessPoll = setInterval(() => { if (hasGame()) loaded(); }, 180);
+        timer = setTimeout(slow, 15000);
+      };
+      const failed = () => {
+        clearInterval(readinessPoll);
+        clearTimeout(timer);
+        show('The game could not load here. Try again or open it directly below.', false, true);
+      };
+      frame.addEventListener('load', () => {
+        if (hasGame()) return loaded();
+        const doc = frame.contentDocument;
+        if (!ready && doc?.URL !== 'about:blank' && doc?.title.trim() !== 'The Yellow Box') failed();
+      });
+      frame.addEventListener('error', failed);
+      retry.addEventListener('click', () => {
+        ready = false;
+        arm();
+        frame.src = expected.href;
+      });
+      if (hasGame()) return loaded();
+      show('Loading The Yellow Box...', true, false);
+      if ('IntersectionObserver' in window) {
+        observer = new IntersectionObserver(entries => {
+          if (!entries.some(entry => entry.isIntersecting)) return;
+          observer.disconnect();
+          arm();
+        }, {rootMargin: '160px'});
+        observer.observe(player);
+      } else arm();
+    })();
+  </script>
+</body>
+</html>
