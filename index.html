@@ -17,12 +17,12 @@
     });
   </script>
   <link rel="icon" href="./images/monkey.png">
-  <link rel="stylesheet" href="./style.css?v=emma-avatar-1">
+  <link rel="stylesheet" href="./style.css?v=yellow-fit-1">
   <link rel="stylesheet" href="./media/gift-film-v1.css">
   <link rel="stylesheet" href="./media/birthday-card-v1.css">
   <link rel="stylesheet" href="./media/account-nav.css">
   <style data-mg-yellow-loading>
-    #yellow-box-sample .sample-player{position:relative}
+    #yellow-box-sample .sample-player{position:relative;z-index:4}
     .mg-sample-loading{position:absolute;inset:0;z-index:2;display:grid;place-items:center;padding:.9rem;color:#422737;background:#f9e3a6;text-align:center}
     .mg-sample-loading[hidden],.mg-sample-loading [hidden]{display:none}
     .mg-sample-loading{overflow:hidden;isolation:isolate}
@@ -74,7 +74,7 @@ const canTranslate=v=>lookup.has(normalize(v));
 window.monkeyGiftHomeTranslate=translated;
 document.addEventListener('DOMContentLoaded',()=>{
 const container=document.querySelector('.mg-site-lang');
-const questionnaire=[...document.querySelectorAll('a[href="/questionnaire/"],a[href="/checkout-preview/"]')];
+const questionnaire=[...document.querySelectorAll('a[href="/questionnaire/"]')];
 for(const el of document.querySelectorAll('body *, head title, head meta[name="description"]')){
  if(el===container || el.closest('script,style,svg,.mg-site-lang'))continue;
  for(const a of attrs){const v=el.getAttribute(a);if(v&&canTranslate(v))annotation.push(()=>el.setAttribute(a,translated(v)))}
@@ -141,7 +141,7 @@ container.hidden=false;apply(initial);
               <li>About 5–8 minutes to play</li>
             </ul>
             <div class="memory-buy">
-              <a class="button" href="/checkout-preview/" aria-describedby="memory-delivery">Create this gift · £8 <span aria-hidden="true">↗</span></a>
+              <a class="button" href="/questionnaire/" aria-describedby="memory-delivery">Create this gift · £8 <span aria-hidden="true">↗</span></a>
               <ul id="memory-delivery" class="memory-delivery">
                 <li>30 minutes delivery</li>
                 <li>Play it online</li>
@@ -234,7 +234,7 @@ container.hidden=false;apply(initial);
         <details><summary>Is my gift link private?</summary><p class="policy-pending">To be confirmed (待定): whether the delivered link is private, who can access it, and what happens if it is shared.</p></details>
         <details><summary>Could my story or content be used in examples or promotion?</summary><p class="policy-pending">To be confirmed (待定): whether customer content may be used in case studies or promotion, and how permission would be requested and recorded.</p></details>
       </section>
-      <section class="memory-finale" aria-labelledby="finale-heading"><div class="wrap finale-inner"><div><h2 id="finale-heading">Their memory.<br><em>Your gift.</em></h2><p>Tell us about a moment only you could give back.</p><a class="button" href="/checkout-preview/" aria-describedby="memory-delivery">Create your gift · £8 <span aria-hidden="true">↗</span></a></div><span class="monkey-anchor finale-anchor" aria-hidden="true"></span></div></section>
+      <section class="memory-finale" aria-labelledby="finale-heading"><div class="wrap finale-inner"><div><h2 id="finale-heading">Their memory.<br><em>Your gift.</em></h2><p>Tell us about a moment only you could give back.</p><a class="button" href="/questionnaire/" aria-describedby="memory-delivery">Create your gift · £8 <span aria-hidden="true">↗</span></a></div><span class="monkey-anchor finale-anchor" aria-hidden="true"></span></div></section>
       <div class="memory-guide" aria-hidden="true"><span class="memory-guide-pose"></span></div>
     </div>
     <div id="home" tabindex="-1">
@@ -491,6 +491,82 @@ container.hidden=false;apply(initial);
       const retry = loader.querySelector('button');
       const expected = new URL(frame.getAttribute('src'), location.href);
       let ready = false, timer = 0, readinessPoll = 0, observer;
+      function fitSample() {
+        const doc = frame.contentDocument;
+        const content = doc.querySelector('body > .wrap');
+        if (!content) return;
+
+        // Keep the embedded layout independent of its own changing viewport height.
+        const style = doc.createElement('style');
+        style.textContent = `
+          .cover, .workspace, .cut { padding-block: clamp(12px, 2vw, 24px) }
+          .notearea { overflow: visible }
+          @media (max-width: 920px) {
+            header { min-height: 52px }
+            .folio { padding-block: 9px }
+            .cover, .workspace, .cut { gap: 12px }
+            .mainbtn { padding: 10px 16px }
+          }
+          @media (min-width: 640px) and (max-width: 920px) {
+            .wrap { padding-inline: 2.5vw }
+            .cover { grid-template-columns: 1fr 1.3fr; gap: 3vw }
+            .poster { grid-row: auto }
+            .cover h1 { font-size: 5.4vw }
+            .cover .eng { font-size: 19px }
+            .cover .lead, .cut p, .cut blockquote { font-size: 16px; line-height: 1.35 }
+            .workspace { grid-template-columns: minmax(0, 1fr) 32% }
+            .scene-story { display: block; padding-bottom: 9px; margin-bottom: 9px }
+            .sceneinfo { font-size: 15px; line-height: 1.35 }
+            .cut { grid-template-columns: 1fr 1fr }
+          }`;
+        doc.head.append(style);
+        const row = player.parentElement.querySelector('.sample-heading-row');
+        // Preserve the reader's place on rotation, without jumping to a lazy-loaded game.
+        let inView = false;
+        const visibility = new IntersectionObserver(([entry]) => {
+          inView = entry.intersectionRatio >= 0.75;
+        }, { threshold: 0.75 });
+        visibility.observe(player);
+        const fit = () => {
+          const border = player.offsetWidth - player.clientWidth;
+          const available = row.clientWidth - border;
+          if (available <= 0) return;
+          const viewport = window.visualViewport;
+          const visible = viewport?.scale === 1 ? viewport.height : window.innerHeight;
+          const height = Math.max(1, Math.floor(visible) - border - 16);
+          // Use two columns on short landscape screens, then scale the whole
+          // frame uniformly so the artwork and its interactive areas stay aligned.
+          const width = available > height ? Math.max(640, available) : available;
+          const resized = frame.style.width !== width + 'px';
+          frame.style.width = width + 'px';
+          const natural = Math.ceil(content.getBoundingClientRect().height);
+          if (!natural) return;
+          const scale = Math.min(1, available / width, height / natural);
+          const sceneChanged = frame.style.height !== natural + 'px';
+          frame.style.height = natural + 'px';
+          frame.style.transform = 'scale(' + scale + ')';
+          player.style.maxWidth = Math.ceil(width * scale) + border + 'px';
+          player.style.height = Math.ceil(natural * scale) + border + 'px';
+          if (inView && (resized || (sceneChanged && document.activeElement === frame))) {
+            const rect = player.getBoundingClientRect();
+            if (rect.top < 0 || rect.bottom > visible) {
+              player.scrollIntoView({ block: 'center', behavior: 'instant' });
+            }
+          }
+        };
+        const sizes = new ResizeObserver(fit);
+        sizes.observe(content);
+        sizes.observe(row);
+        window.addEventListener('resize', fit);
+        window.visualViewport?.addEventListener('resize', fit);
+        frame.contentWindow.addEventListener('pagehide', () => {
+          sizes.disconnect();
+          visibility.disconnect();
+          window.removeEventListener('resize', fit);
+          window.visualViewport?.removeEventListener('resize', fit);
+        }, { once: true });
+        fit();
+      }
       const hasGame = () => {
         try {
           const doc = frame.contentDocument;
@@ -506,6 +582,7 @@ container.hidden=false;apply(initial);
         clearInterval(readinessPoll);
         clearTimeout(timer);
         observer?.disconnect();
+        fitSample();
         frame.removeAttribute('aria-hidden');
         frame.removeAttribute('tabindex');
         player.removeAttribute('aria-busy');
