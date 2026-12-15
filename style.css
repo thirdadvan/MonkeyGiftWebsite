@@ -430,9 +430,9 @@ footer { background: var(--yellow); }
   background-position: 54% 36%;
 }
 .avatar-two {
-  background-image: url('./images/recipient-placeholders.png');
-  background-size: 200% 100%;
-  background-position: right center;
+  background-image: url('./images/emma-avatar.jpg');
+  background-size: 121% auto;
+  background-position: 20% 32%;
 }
 .identity-note { margin-top: 1rem; font-size: .66rem; line-height: 1.5; opacity: .75; }
 .story-footnote { margin-top: .6rem; font-size: .8rem; color: var(--teal); }
