@@ -1,0 +1,36 @@
+MONKEY GIFT — WAFFO REVIEW HANDOFF — 15 December 2026
+
+LOCAL PAGES COMPLETE (not yet live or platform-approved)
+[x] Terms: individual operator JIE HAO, Shanghai China; product; accounts; one-time payment; refunds; rights; liability; enforcement; contact.
+[x] Privacy: no requested photos; questionnaire and account data; AWS/Gmail/OpenAI Codex/Waffo; purpose; cookies; 30-day order retention; rights and deletion channels.
+[x] AI/AUP: independent branding; OpenAI Codex disclosure; six prohibited categories; reporting and enforcement.
+[x] Homepage footer and all policy pages link to all three policies.
+[x] Removed visible pending-refund statements from FAQ.
+
+BACKEND / PRODUCTION OWNER — NOT VERIFIED OR IMPLEMENTED BY THIS CHANGE
+[ ] Integrate Waffo Prompt Sift before generation; blocked requests must not generate, pending requests must wait.
+[ ] Moderate generated output before delivery. Record input checks, verdicts, human decisions and Prompt Sift requestId against every generation.
+[ ] Maintain the required prohibited-term blocklist and prevent bypasses. Keep provider safety features enabled.
+[ ] Confirm actual underlying model names and any image/audio providers. Codex is a tool name, not sufficient specific-model disclosure if image/video-generation requirements apply. Update public AI policy accordingly.
+[ ] Add Waffo to privacy provider disclosures when submitted text is sent to Prompt Sift; verify transfer arrangements and provider terms.
+[ ] Implement policy acknowledgement and necessary explicit early-production/digital-delivery consent before checkout; keep policy version and consent evidence.
+[ ] Record production start so no-change-of-mind rule can be assessed; provide complaint and defect handling without excluding statutory rights.
+[ ] Delete personal data, questionnaires and gifts 30 days after actual delivery; expire links; handle databases, account-linked records, mailboxes, local machines, logs and backups; restrict statutory exceptions.
+[ ] Set retention for never-delivered orders/accounts and moderation records; reconcile this with 30-day promise and Waffo obligations.
+[ ] Implement verified access, correction, deletion and account-closure requests and applicable deadlines.
+[ ] Verify storage/access controls, international data transfers, minimum age, optional cookie consent and actual provider list.
+[ ] Confirm 48-hour delivery and stated game contents match production capacity.
+[ ] Link policies from server-rendered account/questionnaire/checkout pages too; repository covers the static landing page only.
+[ ] Commit/push reviewed changes to GitHub, deploy same version, check public URLs without login, then run Waffo self-check.
+
+REFERENCES
+https://docs.waffo.ai/mor/account-reviews/tos
+https://docs.waffo.ai/mor/account-reviews/privacy-policy
+https://docs.waffo.ai/mor/account-reviews/aigc-compliance
+
+Policy pages alone do not establish regulatory compliance or guarantee platform approval.
+
+LATEST POLICY UPDATE
+Payment starts production immediately; no self-service change-of-mind cancellation. Checkout must capture applicable early-performance/digital-supply consent; payment by itself does not remove statutory rights.
+Production/fulfilment/billing/refund issues: monkeygift.studio@gmail.com. Pre-sales/privacy/account closure/content reports: hello.monkeygift@gmail.com.
+Privacy transfer locations explicitly include China and United Kingdom, plus providers operating locations.
