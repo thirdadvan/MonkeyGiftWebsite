@@ -1,0 +1,71 @@
+--- a/app.py
++++ b/app.py
+@@ -1,6 +1,7 @@
+ """Monkey Gift public intake and private, reverse-proxy-authenticated inbox."""
+ import accounts
+ import ordering
++from pancake import hooks as pancake_hooks
+ import sys
+ import gift_orders
+ import studio_queue
+@@ -57,6 +58,7 @@
+         if db.execute("SELECT questions FROM form_versions WHERE version=?", (FORM,)).fetchone()[0] != encoded:
+             raise RuntimeError("Publish edited questions under a new form version")
+ 
++    pancake_hooks.initialize(sys.modules[__name__])
+ 
+ def layout(title, body, lang="en"):
+     lang = "zh-CN" if lang == "zh" else "en"
+@@ -135,6 +137,8 @@
+         start(status, headers + list(extra))
+         return [data]
+     path,method = env.get("PATH_INFO",""),env["REQUEST_METHOD"]
++    if path.startswith("/api/webhooks/waffo/"):
++        return pancake_hooks.webhook(sys.modules[__name__], env, reply)
+     if path.startswith(accounts.ROOT):
+         return accounts.handle(env,start,connect)
+     if path.startswith("/studio/"):
+--- a/ordering.py
++++ b/ordering.py
+@@ -13,6 +13,7 @@
+ from urllib.request import Request, urlopen
+ 
+ import accounts
++from pancake import hooks as pancake_hooks
+ 
+ SCHEMA = """
+ CREATE TABLE IF NOT EXISTS checkout_orders(
+@@ -169,7 +170,16 @@
+             db.execute("UPDATE checkout_orders SET state='waiting',ref=?,updated=? WHERE flow=?",(ref,now,flow))
+             row = current()
+ 
++        if action == 'pay':
++            db.commit()
++            return pancake_hooks.pay(app, row, owner, row['lang'], reply)
++
+         def checkout(error=''):
++            payment_state = pancake_hooks.status(app, row['ref'])
++            if payment_state == 'paid':
++                return page(3, t('Payment confirmed', '付款已确认'), t('Your payment is confirmed. Your gift is awaiting production processing.', '付款已确认，订单等待制作处理。'))
++            if payment_state == 'hold':
++                return page(3, t('Payment under review', '付款核对中'), t('Please contact order support before paying again.', '请联系订单支持，勿重复付款。'))
+             checking = row['state']=='checking'
+             text = t('Card payments are paused. A valid full-discount code covers the entire price.','暂未开放银行卡支付。有效的全免券可抵扣全部费用。')
+             if checking:
+@@ -178,10 +188,16 @@
+             coupon += button('redeem',t('Apply code & place order · £0','使用全免券并下单 · £0'))
+             body = f'<div class="price"><b>Shared Memory</b><b>£8.00</b></div><p>{escape(row["email"])}</p><p>{text}</p>'
+             body += f'<p class="error" role="alert">{error}</p>'+form(coupon)
++            if pancake_hooks.configured() and not checking:
++                body = body.replace(text, t('Pay securely on Waffo Pancake, or use a valid full-discount code.', '前往 Waffo Pancake 安全付款，或使用有效全免券。'))
++                body += form(button('pay', t('Pay £8 with Waffo Pancake →', '使用 Waffo Pancake 支付 £8 →')))
++                body += '<p><a href="/terms/">Terms / 服务条款</a> · <a href="/privacy/">Privacy / 隐私政策</a> · <a href="/ai-policy/">AI policy / AI政策</a></p>'
+             if not checking:
+                 body += form(button('skip',t('Skip payment for now','暂时跳过付款'),True))
+             return page(3,t('Checkout','确认付款'),body,'422 Unprocessable Entity' if error else '200 OK')
+ 
++        if action == 'redeem' and pancake_hooks.status(app, row['ref']) is not None:
++            return reply('409 Conflict', 'A payment attempt already exists. Contact support before applying a code.')
+         if action=='redeem' and row['state'] in ('waiting','checking'):
+             code = data.get('promo','').upper()
+             if not 0<len(code)<=40:

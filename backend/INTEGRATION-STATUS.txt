@@ -1,0 +1,51 @@
+Waffo Pancake Python integration — 2026-12-16
+
+FEASIBILITY / VERIFIED DOCUMENTATION
+Official Python SDK: planned, not released according to docs.waffo.ai/integrate/sdks.
+Use Pancake REST https://api.waffo.ai/v1/actions/checkout/create-session, not Waffo main-platform endpoints.
+Merchant request: POST + newline + path + newline + timestamp seconds + newline + Base64(SHA256(exact JSON bytes)); RSA PKCS#1 v1.5 SHA256; X-Merchant-Id, X-Timestamp, X-Signature. API key selects environment; do not send an invented merchant environment parameter.
+Webhook: t=milliseconds,v1=Base64 RSA signature over timestamp + dot + exact request bytes, PKCS#1 v1.5 SHA256. 45-minute window to allow official retries. Verify with platform public key for configured Test/Production, not merchant public key. Check signed storeId and mode.
+Deduplicate (mode,store,eventType,eventId). Commit settlement and durable outbox with event in one transaction. Browser return / checkout.completed is not settlement.
+Latest local-currency docs resolve apparent currency ambiguity: hosted checkout always localizes presentment, but webhook reports pricing currency. GBP 8.00 remains basis for reconciliation; do not compare local presentment amount as GBP.
+
+VERIFIED STORE ACCESS
+Merchant authentication succeeded using server-only Test private key.
+Store STO_2DurjmYBMBFTH6KhZfkJLJ — Monkey Gift — active.
+Product PROD_0HIiyBPgDxEwxZ1MYQq079 — Shared Memory — GBP 8.00.
+Webhook Test public key parsed as RSA 2048. Authenticity still requires a real provider-signed event.
+
+LOCAL IMPLEMENTATION
+backend/pancake/payments.py: REST client, raw webhook verification, SQLite settlement/events/outbox, environment-safe dispatcher.
+backend/pancake/hooks.py: hooks for existing authenticated ordering and WSGI routes.
+backend/integration.patch: minimal changes against server app.py/ordering.py captured 2026-12-16. Patch must be rechecked if collaborator updates either file.
+No real keys in repository. Server-only key paths in example configuration. Default disabled.
+19 unique automated tests pass: positive payment with tax, failure, duplicate delivery, invalid signatures, retry timestamps, currency/amount/discount mismatch, unknown order, wrong environment/store, body tampering, DB rollback, hosted checkout request/redirect and environment-safe outbox dispatch. These use generated test keys, fake network and synthetic data, not real card transactions.
+
+IMPORTANT REMAINING GAPS — DO NOT ENABLE LIVE PAYMENTS
+1. Production adapter: installed mail service polls a coupon-only allowlist. Its producer and sender access is pinned/guarded. Implement and test an idempotent sink.accept(job) for verified paid jobs using Studio.register and Studio.settled, and extend producer polling for ordinary paid jobs under the existing credential/review protections. Do not disguise paid jobs as coupon exemptions or bypass QA/mail gates.
+2. Test sink/producer must be isolated from the live sender. Test receipts may never reach real production delivery. Existing code only offers dispatcher contract, not completed producer adapter.
+3. Account library and owner inbox still read legacy checkout_orders.state (which disallows amounts >0); add payment-aware display joins. Separate pancake_orders stores nonzero settlement without unsafe legacy schema rewrites.
+4. Checkout expiry: currently stored session reused; expired sessions require a supported retry/recovery policy before general release. Avoid creating parallel sessions with the same business order.
+5. Product validation: creation pins configured product and signed order metadata; webhook does not document a productId. Add verified server-side order/product reconciliation before production if product identity must be independently rechecked. Do not invent GraphQL fields.
+6. Refund/chargeback cancellation adapter is not implemented. Pause/review affected orders before production rollout.
+7. Explicit early-production/legal consent not implemented by this patch; add separately to order confirmation.
+8. Config mode isolation also requires distinct production/test key paths and controlled enablement, ideally separate deployment/DB. Keep Test checkout clearly labelled and unavailable to normal live customers until isolated.
+
+NEXT HUMAN / DEPLOYMENT STEPS
+- Configure service-readable private key and Test platform public key outside ProtectHome (existing service runs as monkeygift-forms with ProtectHome=yes; do not chmod home keys world-readable).
+- Deploy package under existing Python app path; apply checked patch; add cryptography using existing server packages. Back up DB and configure env. No Node service or extra paid infrastructure.
+- Add Nginx exact POST path /api/webhooks/waffo/test -> existing forms server 127.0.0.1:9463. CSP currently form-action self; 303 server redirect is used, not cross-origin HTML form submission.
+- Only after URL responds and verifies: Dashboard Test Webhooks -> HTTP -> https://www.monkeygift.net/api/webhooks/waffo/test -> order.completed.
+- Test product price is 8.00 excluding any tax. Confirm desired tax display. No discounts applied by this integration.
+- Make a real Sandbox successful and declined-card checkout; confirm provider signed delivery, local payment record and isolated test-production job, then mail to approved test recipient only.
+- No Production API key/webhook/product publication has been requested or performed. Production must use a separate key, /prod endpoint and isolated data; approved storefront is required.
+- No code committed, pushed or deployed by this task yet. Do not describe end-to-end payment/production as complete.
+
+OFFICIAL SOURCES
+https://www.waffo.ai/SKILL.md
+https://docs.waffo.ai/llms-full.txt
+https://docs.waffo.ai/integrate/sdks
+https://docs.waffo.ai/api-reference/authentication
+https://docs.waffo.ai/api-reference/webhooks
+https://docs.waffo.ai/api-reference/endpoints/orders/create-checkout-session
+https://docs.waffo.ai/features/local-currency
