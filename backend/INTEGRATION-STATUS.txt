@@ -49,3 +49,6 @@ https://docs.waffo.ai/api-reference/authentication
 https://docs.waffo.ai/api-reference/webhooks
 https://docs.waffo.ai/api-reference/endpoints/orders/create-checkout-session
 https://docs.waffo.ai/features/local-currency
+
+QUESTIONNAIRE TEST INTEGRATION UPDATE
+App, ordering and account dashboard patches tested with authenticated synthetic journey. Checkout button explicitly says Test, requires terms acknowledgement and reuses original order ref. Account dashboard shows Sandbox paid status. Callback now routes to same forms DB after guarded deployment; old isolated Sandbox DB is retained separately. 21 automated tests pass including full journey and CSRF. No live-generation sink enabled.

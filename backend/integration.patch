@@ -35,30 +35,32 @@
  
  SCHEMA = """
  CREATE TABLE IF NOT EXISTS checkout_orders(
-@@ -169,7 +170,16 @@
+@@ -169,7 +170,18 @@
              db.execute("UPDATE checkout_orders SET state='waiting',ref=?,updated=? WHERE flow=?",(ref,now,flow))
              row = current()
  
 +        if action == 'pay':
++            if data.get('terms') != '1':
++                return reply('422 Unprocessable Entity', t('Please confirm the terms before continuing.', '请先确认条款。'))
 +            db.commit()
 +            return pancake_hooks.pay(app, row, owner, row['lang'], reply)
 +
          def checkout(error=''):
 +            payment_state = pancake_hooks.status(app, row['ref'])
 +            if payment_state == 'paid':
-+                return page(3, t('Payment confirmed', '付款已确认'), t('Your payment is confirmed. Your gift is awaiting production processing.', '付款已确认，订单等待制作处理。'))
++                return page(3, t('Test payment confirmed', '测试付款已确认'), t('Your Sandbox payment is confirmed. This order is in the isolated test queue; no real gift or email will be sent.', 'Sandbox测试付款已确认，订单仅进入隔离测试队列，不会制作或发送正式礼物。'))
 +            if payment_state == 'hold':
 +                return page(3, t('Payment under review', '付款核对中'), t('Please contact order support before paying again.', '请联系订单支持，勿重复付款。'))
              checking = row['state']=='checking'
              text = t('Card payments are paused. A valid full-discount code covers the entire price.','暂未开放银行卡支付。有效的全免券可抵扣全部费用。')
              if checking:
-@@ -178,10 +188,16 @@
+@@ -178,10 +190,16 @@
              coupon += button('redeem',t('Apply code & place order · £0','使用全免券并下单 · £0'))
              body = f'<div class="price"><b>Shared Memory</b><b>£8.00</b></div><p>{escape(row["email"])}</p><p>{text}</p>'
              body += f'<p class="error" role="alert">{error}</p>'+form(coupon)
 +            if pancake_hooks.configured() and not checking:
-+                body = body.replace(text, t('Pay securely on Waffo Pancake, or use a valid full-discount code.', '前往 Waffo Pancake 安全付款，或使用有效全免券。'))
-+                body += form(button('pay', t('Pay £8 with Waffo Pancake →', '使用 Waffo Pancake 支付 £8 →')))
++                body = body.replace(text, t('TEST MODE — use a test card only. No real charge, production or delivery. You may also use a valid full-discount code.', '测试模式：仅使用测试卡，不真实扣款、不触发正式制作或交付。也可使用有效全免券。'))
++                body += form('<label><input type="checkbox" name="terms" value="1" required> '+t('I have reviewed the questionnaire and delivery email and agree to the Terms, Privacy Policy and AI policy linked below. This is a test payment.', '我已检查问卷和收件邮箱，并同意下方服务条款、隐私政策与AI使用政策；本次为测试付款。')+'</label>'+button('pay', t('Test payment · £8 →', '测试付款 · £8 →')))
 +                body += '<p><a href="/terms/">Terms / 服务条款</a> · <a href="/privacy/">Privacy / 隐私政策</a> · <a href="/ai-policy/">AI policy / AI政策</a></p>'
              if not checking:
                  body += form(button('skip',t('Skip payment for now','暂时跳过付款'),True))
@@ -69,3 +71,27 @@
          if action=='redeem' and row['state'] in ('waiting','checking'):
              code = data.get('promo','').upper()
              if not 0<len(code)<=40:
+--- a/accounts.py
++++ b/accounts.py
+@@ -10,6 +10,7 @@
+ from urllib.parse import parse_qs, urlsplit
+ 
+ import identity
++from pancake import hooks as pancake_hooks
+ 
+ ROOT = "/account/"
+ COOKIE = "__Host-mg-"
+@@ -97,6 +98,13 @@
+                         '<button class="button" name="action" value="resume">Continue checkout →</button></form>')
+         else:
+             caption = escape(row["id"]) + " · " + caption
++        payment_state = pancake_hooks.account_status(db, row["id"])
++        if payment_state == 'paid' and not ready:
++            status = "Sandbox payment confirmed · Test queue only"
++            link = ''
++        elif payment_state == 'hold' and not ready:
++            status = "Payment under review · Please contact support"
++            link = ''
+         items.append(f'''<li class="gift-ticket"><div class="ticket-art" aria-hidden="true"></div><div class="ticket-body">
+ <span class="gift-status">{status}</span><h2>Shared Memory</h2><small>{caption}</small>{link}</div></li>''')
+     collection = '<ul class="gift-list">' + ''.join(items) + '</ul>' if items else '''<section class="empty-gifts">

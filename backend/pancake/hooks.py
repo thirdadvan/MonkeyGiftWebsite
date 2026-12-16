@@ -66,3 +66,11 @@ def webhook(app, env, reply):
         return reply('400 Bad Request','Unaccepted event')
     except (sqlite3.Error, OSError, KeyError):
         return reply('503 Service Unavailable','Retry later')
+
+
+def account_status(db, ref):
+    if not configured():
+        return None
+    row = db.execute('SELECT state FROM pancake_orders WHERE mode=? AND ref=?',
+                     (os.environ.get('WAFFO_MODE','test'), ref)).fetchone()
+    return row[0] if row else None

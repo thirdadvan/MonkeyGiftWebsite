@@ -16,7 +16,7 @@ class FakeClient:
     def __init__(self): self.calls=[]
     def checkout(self,*args):
         self.calls.append(args)
-        return dict(sessionId='cs_example',checkoutUrl='https://checkout.waffo.ai/demo/checkout/cs_example',expiresAt='2026-12-17T00:00:00Z')
+        return dict(sessionId='cs_example'+str(len(self.calls)),checkoutUrl='https://checkout.waffo.ai/demo/checkout/cs_example'+str(len(self.calls)),expiresAt='2026-12-17T00:00:00Z')
 
 class PancakeTests(unittest.TestCase):
     @classmethod
