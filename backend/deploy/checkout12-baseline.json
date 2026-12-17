@@ -1,0 +1,18 @@
+{
+  "backend/ordering.py": "92fabf0222fee6050b92234adce7292190fd02ac1a8a754d0d1686e0267a84d1",
+  "backend/style.css": "833be32c4447f599554e5fb9a366f7cf79e79e50d0c466d329147e73945e09c5",
+  "backend/pancake/payments.py": "1f3c3d82c4d6b51be147b72b0c523240315089d0bca03cf6c0c9545689e7d465",
+  "backend/pancake/checkout_ui.py": null,
+  "site/index.html": "5f3b8fdff153232917610e4429ff1850a1e93692d49cc83626ee7cfd13ff2367",
+  "site/style.css": "b7119f579a8101fdf65da1f51566d327457133dd342c6c84cea5de96139a20a0",
+  "site/faq-language.js": null,
+  "site/terms/index.html": "d749be76135408bb6035af1c27a5fdb9d412a8256545f94b77ae071cc718ac3f",
+  "site/privacy/index.html": "2474b2a5a8603502e2a72ce5e2220abd9d9709a6787f6111c919d7b25a599994",
+  "preserve_backend": {
+    "accounts.py": "cfb375a755bfce3e8f1742f2165ae260791e8d08a293a284823c33d7c76b53c1",
+    "app.py": "a27725103c023eb30cb7fd2e194a9e4c75f5f54889d57d5f8ec6945bb904901b",
+    "ready_gifts.py": "c72a30a076b46cf81338a6c2b563b9f62f3319a7e43675e53bb55a401a623383",
+    "account_language.py": "0ddd3a8d218e81743f889f6764a19fb7cc14e4330dd21b884b1dc2f36a463c2e",
+    "pancake/hooks.py": "c248e7c6b75c41c148142e084b5fb89992ab5888aafbae9ccce3e983cbef168a"
+  }
+}

@@ -622,3 +622,10 @@ footer .footer-instagram{display:inline-flex;align-items:center;gap:8px}footer .
     font-size: 13px;
   }
 }
+
+/* Customer journey FAQ: retain Cream / Cherry card with readable groups. */
+.memory-faq .faq-group-title{font-size:18px;line-height:1.4;color:var(--cherry);margin:32px 0 10px}
+.memory-faq .faq-answer{max-width:750px;overflow-wrap:anywhere}
+.memory-faq .faq-answer p{padding-top:6px}
+.memory-faq summary:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+@media(max-width:700px){.memory-faq .faq-group-title{font-size:17px;margin-top:26px}.memory-faq summary{min-height:48px}.memory-faq .faq-answer p{font-size:15px;line-height:1.8}}

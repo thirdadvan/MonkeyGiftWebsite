@@ -31,7 +31,7 @@ class PancakeTests(unittest.TestCase):
         self.connect=lambda: sqlite3.connect(p/'test.sqlite3',timeout=5)
         self.client=FakeClient();self.service=Payments(self.cfg,self.connect,self.client);self.service.initialize()
         self.service.start('MG-EXAMPLE','owner','buyer@example.invalid','en')
-        self.event=dict(id='PAY_example',eventId='PAY_example',eventType='order.completed',storeId='STO_example',mode='test',data=dict(orderMerchantExternalId='MG-EXAMPLE',orderMetadata={'monkeygiftOrder':'MG-EXAMPLE'},orderId='ORD_example',paymentId='PAY_example',orderStatus='completed',paymentStatus='succeeded',currency='GBP',chargedAmount='9.60',listPrice=dict(subtotal='8.00',total='9.60',taxAmount='1.60',discountAmount='0.00')))
+        self.event=dict(id='PAY_example',eventId='PAY_example',eventType='order.completed',storeId='STO_example',mode='test',data=dict(orderMerchantExternalId='MG-EXAMPLE',orderMetadata={'monkeygiftOrder':'MG-EXAMPLE'},orderId='ORD_example',paymentId='PAY_example',orderStatus='completed',paymentStatus='succeeded',currency='GBP',chargedAmount='12.00',listPrice=dict(subtotal='10.00',total='12.00',taxAmount='2.00',discountAmount='0.00')))
     def signed(self,event=None,timestamp=None):
         raw=json.dumps(self.event if event is None else event,separators=(',',':')).encode()
         t=str(int(time.time()*1000) if timestamp is None else timestamp)
@@ -45,6 +45,31 @@ class PancakeTests(unittest.TestCase):
         self.assertEqual(self.service.receive(*self.signed()),'paid');self.assertEqual(self.state(),'paid');self.assertEqual(self.count('pancake_outbox'),1)
     def test_duplicate_callback_no_second_job(self):
         self.service.receive(*self.signed());self.assertEqual(self.service.receive(*self.signed()),'duplicate');self.assertEqual(self.count('pancake_outbox'),1)
+    def test_inclusive_price_rejects_tax_added_on_top(self):
+        self.event['data']['chargedAmount']='14.40'
+        self.event['data']['listPrice'].update(subtotal='12.00',total='14.40',taxAmount='2.40')
+        self.assertEqual(self.service.receive(*self.signed()),'held_mismatch')
+        self.assertEqual(self.count('pancake_outbox'),0)
+    def test_old_net_price_order_keeps_original_snapshot(self):
+        with self.connect() as db:
+            db.execute("UPDATE pancake_orders SET expected_amount='8.00',tax_included=0")
+        self.event['data']['chargedAmount']='9.60'
+        self.event['data']['listPrice'].update(subtotal='8.00',total='9.60',taxAmount='1.60')
+        self.assertEqual(self.service.receive(*self.signed()),'paid')
+    def test_migrate_original_database_preserves_old_price(self):
+        old_schema = "CREATE TABLE pancake_orders(ref TEXT NOT NULL,mode TEXT NOT NULL,owner TEXT NOT NULL,email TEXT NOT NULL,product TEXT NOT NULL,state TEXT NOT NULL DEFAULT 'pending',session_id TEXT UNIQUE,checkout_url TEXT,expires_at TEXT,idempotency TEXT NOT NULL UNIQUE,provider_order TEXT,payment TEXT,PRIMARY KEY(mode,ref),UNIQUE(mode,payment),UNIQUE(mode,provider_order))"
+        with self.connect() as db:
+            db.execute('DROP TABLE pancake_orders')
+            db.execute(old_schema)
+            db.execute("INSERT INTO pancake_orders(ref,mode,owner,email,product,idempotency) VALUES('OLD','test','owner','buyer@example.invalid','PROD_example','old')")
+        self.service.initialize()
+        self.service.initialize()
+        with self.connect() as db:
+            self.assertEqual(db.execute("SELECT expected_amount,tax_included FROM pancake_orders WHERE ref='OLD'").fetchone(), ('8.00',0))
+        self.service.start('NEW','owner','buyer@example.invalid','en')
+        with self.connect() as db:
+            self.assertEqual(db.execute("SELECT expected_amount,tax_included FROM pancake_orders WHERE ref='NEW'").fetchone(), ('12.00',1))
+
     def test_failed_payment_no_production(self):
         self.event['data']['paymentStatus']='failed'
         self.assertEqual(self.service.receive(*self.signed()),'not_paid');self.assertEqual(self.count('pancake_outbox'),0);self.assertEqual(self.state(),'pending')
@@ -60,7 +85,7 @@ class PancakeTests(unittest.TestCase):
         self.event['data']['chargedAmount']='0.00'
         self.assertEqual(self.service.receive(*self.signed()),'held_mismatch');self.assertEqual(self.state(),'hold');self.assertEqual(self.count('pancake_outbox'),0)
     def test_bad_subtotal_discount_and_currency(self):
-        for field,value in [('currency','USD'),('subtotal','7.00'),('discountAmount','8.00')]:
+        for field,value in [('currency','USD'),('subtotal','7.00'),('discountAmount','12.00')]:
             data=copy.deepcopy(self.event)
             if field=='currency':data['data'][field]=value
             else:data['data']['listPrice'][field]=value
@@ -102,7 +127,7 @@ class PancakeTests(unittest.TestCase):
         result=Client(self.cfg,opener).checkout('MG-EXAMPLE','buyer@example.invalid','owner','zh','stable')
         payload=json.loads(seen[0].data)
         self.assertEqual(seen[0].full_url,'https://api.waffo.ai/v1/actions/checkout/create-session')
-        self.assertEqual(payload['priceSnapshot']['amount'],'8.00');self.assertEqual(payload['language'],'zh-Hans')
+        self.assertEqual(payload['priceSnapshot']['amount'],'12.00');self.assertTrue(payload['priceSnapshot']['taxIncluded']);self.assertEqual(payload['language'],'zh-Hans')
         self.assertEqual(payload['orderMerchantExternalId'],'MG-EXAMPLE');self.assertFalse(payload['allowPromotionCodes'])
     def test_sink_requires_paid_and_matching_environment(self):
         class Sink:

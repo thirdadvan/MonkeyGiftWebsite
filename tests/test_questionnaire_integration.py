@@ -53,7 +53,11 @@ class JourneyTests(unittest.TestCase):
         with self.connect() as db:rev=db.execute('SELECT revision FROM checkout_orders WHERE flow=?',(self.flow,)).fetchone()[0]
         response=self.post('confirm',rev);self.assertEqual(response[0],'200 OK');self.assertIn('测试付款',response[1])
         self.assertEqual(self.post('pay',rev)[0],'422 Unprocessable Entity')
-        response=self.post('pay',rev,{'terms':'1'});self.assertEqual(response[0],'303 See Other')
+        for missing in ('terms','privacy','ai_policy'):
+            agreement = dict(terms='1',privacy='1',ai_policy='1');agreement.pop(missing)
+            self.assertEqual(self.post('pay',rev,agreement)[0],'422 Unprocessable Entity')
+        self.assertEqual(self.post('skip',rev)[0],'200 OK')
+        response=self.post('pay',rev,{'terms':'1','privacy':'1','ai_policy':'1'});self.assertEqual(response[0],'303 See Other')
         with self.connect() as db:ref=db.execute('SELECT ref FROM checkout_orders WHERE flow=?',(self.flow,)).fetchone()[0]
         self.event['data']['orderMerchantExternalId']=ref;self.event['data']['orderMetadata']['monkeygiftOrder']=ref
         self.assertEqual(self.service.receive(*self.signed()),'paid')

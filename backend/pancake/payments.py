@@ -78,7 +78,7 @@ class Client:
         if len(email.strip()) > 64:
             raise Rejected('Pancake buyerEmail limit is 64 characters')
         payload = {'productId': self.config.product, 'currency': 'GBP',
-                   'priceSnapshot': {'amount': '8.00', 'taxCategory': 'digital_goods'},
+                   'priceSnapshot': {'amount': '12.00', 'taxIncluded': True, 'taxCategory': 'digital_goods'},
                    'buyerEmail': email, 'buyerIdentity': owner,
                    'orderMerchantExternalId': ref,
                    'metadata': {'monkeygiftOrder': ref}, 'expiresInSeconds': 1800,
@@ -127,7 +127,7 @@ def verify(raw, header, public_key, now_ms=None):
 SCHEMA = '''
 CREATE TABLE IF NOT EXISTS pancake_orders(
  ref TEXT NOT NULL, mode TEXT NOT NULL, owner TEXT NOT NULL, email TEXT NOT NULL,
- product TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'pending',
+ product TEXT NOT NULL, expected_amount TEXT NOT NULL DEFAULT '8.00', tax_included INTEGER NOT NULL DEFAULT 0, state TEXT NOT NULL DEFAULT 'pending',
  session_id TEXT UNIQUE, checkout_url TEXT, expires_at TEXT,
  idempotency TEXT NOT NULL UNIQUE, provider_order TEXT, payment TEXT,
  PRIMARY KEY(mode, ref), UNIQUE(mode,payment), UNIQUE(mode,provider_order));
@@ -150,6 +150,10 @@ class Payments:
     def initialize(self):
         with closing(self.connect()) as db, db:
             db.executescript(SCHEMA)
+            if "expected_amount" not in {r[1] for r in db.execute("PRAGMA table_info(pancake_orders)")}:
+                db.execute("ALTER TABLE pancake_orders ADD COLUMN expected_amount TEXT NOT NULL DEFAULT '8.00'")
+            if "tax_included" not in {r[1] for r in db.execute("PRAGMA table_info(pancake_orders)")}:
+                db.execute("ALTER TABLE pancake_orders ADD COLUMN tax_included INTEGER NOT NULL DEFAULT 0")
 
     def start(self, ref, owner, email, lang):
         """Called ONLY with an existing authenticated, frozen questionnaire order."""
@@ -163,13 +167,15 @@ class Payments:
                     raise Rejected('Order binding changed')
                 if existing['state'] != 'pending':
                     raise Rejected('Order is already settled or held')
+                if existing['expected_amount'] != '12.00' or not existing['tax_included']:
+                    raise Rejected('Price changed; start a new questionnaire order')
                 if existing['checkout_url']:
                     return existing['checkout_url']
                 token = existing['idempotency']
             else:
                 token = hashlib.sha256(f'{self.config.mode}:{self.config.store}:{ref}'.encode()).hexdigest()
-                db.execute('INSERT INTO pancake_orders(ref,mode,owner,email,product,idempotency) VALUES(?,?,?,?,?,?)',
-                           (ref,self.config.mode,owner,email,self.config.product,token))
+                db.execute('INSERT INTO pancake_orders(ref,mode,owner,email,product,idempotency,expected_amount,tax_included) VALUES(?,?,?,?,?,?,?,?)',
+                           (ref,self.config.mode,owner,email,self.config.product,token,'12.00',1))
         # No network operation while holding the SQLite transaction.
         result = self.client.checkout(ref,email,owner,lang,token)
         with closing(self.connect()) as db, db:
@@ -218,7 +224,9 @@ class Payments:
             subtotal,total,tax = (money(price[x]) for x in ('subtotal','total','taxAmount'))
             charged = money(data['chargedAmount'])
             discount = money(price.get('discountAmount','0'))
-            if data.get('currency') != 'GBP' or subtotal != Decimal('8.00') or discount != 0:
+            expected = money(row['expected_amount'])
+            expected_matches = total == expected if row['tax_included'] else subtotal == expected
+            if data.get('currency') != 'GBP' or not expected_matches or discount != 0:
                 raise Rejected('Price/currency mismatch')
             if total != subtotal + tax or charged != total:
                 raise Rejected('Charged amount mismatch')

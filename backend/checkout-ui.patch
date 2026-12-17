@@ -1,0 +1,30 @@
+--- a/ordering.py
++++ b/ordering.py
+@@ -16,0 +17 @@
++from pancake import checkout_ui
+@@ -156,2 +157,2 @@
+-            controls = button('edit',t('Edit answers','修改答案'),True)+button('confirm',t('Submit & continue to payment →','提交并前往付款 →'))
+-            return page(2,t('Check your answers','核对你的答案'),f'<dl>{summary}</dl>'+form(controls))
++            controls = button('edit',t('Edit answers','修改答案'),True)+button('confirm',t('Final confirmation & checkout →','最终确认并前往付款 →'))
++            return page(2,t('Check your answers','核对你的答案'),f'<dl>{summary}</dl><p class="review-final-note">'+t('Please check your answers and delivery email carefully. Final confirmation saves and locks these details; you cannot return to edit them. Production starts only after confirmed payment.', '请仔细核对答案和交付邮箱。最终确认后信息将保存并锁定，无法返回修改；确认付款后才会开始制作。')+'</p>'+form('<div class="review-actions">'+controls+'</div>'))
+@@ -174,2 +175,2 @@
+-            if data.get('terms') != '1':
+-                return reply('422 Unprocessable Entity', t('Please confirm the terms before continuing.', '请先确认条款。'))
++            if not checkout_ui.consent_valid(data):
++                return reply('422 Unprocessable Entity', t('Please review and check all three policies before continuing.', '请阅读并勾选全部三项协议。'))
+@@ -189,10 +190,2 @@
+-            coupon = f'<label for="promo">{t("Full-discount code","全免优惠码")}</label><input id="promo" name="promo" required maxlength="40" autocomplete="off">'
+-            coupon += button('redeem',t('Apply code & place order · £0','使用全免券并下单 · £0'))
+-            body = f'<div class="price"><b>Shared Memory</b><b>£8.00</b></div><p>{escape(row["email"])}</p><p>{text}</p>'
+-            body += f'<p class="error" role="alert">{error}</p>'+form(coupon)
+-            if pancake_hooks.configured() and not checking:
+-                body = body.replace(text, t('TEST MODE — use a test card only. No real charge, production or delivery. You may also use a valid full-discount code.', '测试模式：仅使用测试卡，不真实扣款、不触发正式制作或交付。也可使用有效全免券。'))
+-                body += form('<label><input type="checkbox" name="terms" value="1" required> '+t('I have reviewed the questionnaire and delivery email and agree to the Terms, Privacy Policy and AI policy linked below. This is a test payment.', '我已检查问卷和收件邮箱，并同意下方服务条款、隐私政策与AI使用政策；本次为测试付款。')+'</label>'+button('pay', t('Test payment · £8 →', '测试付款 · £8 →')))
+-                body += '<p><a href="/terms/">Terms / 服务条款</a> · <a href="/privacy/">Privacy / 隐私政策</a> · <a href="/ai-policy/">AI policy / AI政策</a></p>'
+-            if not checking:
+-                body += form(button('skip',t('Skip payment for now','暂时跳过付款'),True))
++            body = checkout_ui.render(row['email'], lang, form, button,
++                                      enabled=pancake_hooks.configured(), checking=checking, error=error)
+@@ -203,0 +197,2 @@
++            if not checkout_ui.consent_valid(data):
++                return checkout(t('Please check all three policies.', '请勾选全部三项协议。'))
