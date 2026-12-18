@@ -11,13 +11,7 @@ import tarfile
 import tempfile
 import time
 
-FILES={
- 'terms/index.html':'661e8621f839f2e37c94a46dbd4107c9eca2e7e28b938d73c746a03cc6aa3731',
- 'privacy/index.html':'160bb8957be10ce37e4324cace9f7deebbfb7039e43b7990c2fa3824f33aa7c5',
- 'ai-policy/index.html':'17d6fb4fc4e89c591ef5d0ac32d24143b50bfece9a9948aff5b2ddbdb994a166',
- 'legal-language.js':'838a58d9f41b7a801311f8eb36ee5ae9a0c88ec73ddc9fbc6a5b804ff737b733',
- 'legal.css':'e1f82f1cc40457074831817f697fb30826eef06efa310ec26f8d0309364f99a8',
- 'index.html':'918f1a068a0912335135274baa917157fe2171cfed6358a244b8222c71c7e73c'}
+FILES={'terms/index.html': 'ca620516cffc1f75ee8c511eb488fc71e5c6374190eba1a61178de6464d8aef8', 'privacy/index.html': '7da9bd4be59055f9bb8712a61304898a8389c80c4e92a571be33b4a76c192e07', 'ai-policy/index.html': 'd4d6201f879cffa7fb4ddf2a4ef4e4ea9e4cea18aa2c9434ffe5823d00244bc3', 'legal.css': '1ba5c02ea8de6a4fe8410bb3dea498ac8ab0f1d0f43eb9e08e5fd55a0059cc69'}
 def sha(raw):return hashlib.sha256(raw).hexdigest()
 def build(output):
  root=Path(__file__).resolve().parents[2]
