@@ -24,7 +24,7 @@
     const zh = JSON.parse(data.textContent);
     document.title = zh.title + ' | Monkey Gift';
     document.querySelector('h1').textContent = zh.title;
-    document.querySelector('.date').textContent = '版本 1.0 · 最后更新：2026年12月15日';
+    document.querySelector('.date').textContent = zh.date || document.querySelector('.date').textContent;
     document.querySelectorAll('main section').forEach((section, i) => {
       section.querySelector('h2').textContent = zh.sections[i][0];
       section.querySelector('.legal-copy').innerHTML = zh.sections[i][1];
