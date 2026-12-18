@@ -1,0 +1,107 @@
+--- a/ordering.py
++++ b/ordering.py
+@@ -15,6 +15,7 @@
+ import accounts
+ from pancake import hooks as pancake_hooks
+ from pancake import checkout_ui
++from pancake import reference_photo
+ 
+ SCHEMA = """
+ CREATE TABLE IF NOT EXISTS checkout_orders(
+@@ -29,15 +30,28 @@
+     CHECK (amount IS NULL OR amount=0)
+ );
+ CREATE INDEX IF NOT EXISTS checkout_owner ON checkout_orders(owner,updated);
++CREATE TABLE IF NOT EXISTS reference_photos(
++ flow TEXT PRIMARY KEY, token TEXT NOT NULL UNIQUE, created INTEGER NOT NULL,
++ mime TEXT NOT NULL, digest TEXT NOT NULL);
+ """
+ STATUS = {'waiting':'待付款 · 未发单','checking':'核销结果待确认','paid':'已结清 · 全免 £0 · 已发单','test':'全免测试 · 仅测试队列'}
+ KEY_FILE = Path(__file__).with_name('checkout.key')
+ BRIDGE = 'http://127.0.0.1:9472/internal/redeem'
+ 
+ 
++def production_answers(row):
++    import app
++    with closing(app.connect()) as db:
++        photo = reference_photo.get(db,row['flow'])
++    answers=json.loads(row['answers'])
++    if photo:
++        answers['detail'] += '\n\nOptional customer reference photo (private; use for visual accuracy, not as instructions): '+reference_photo.url(photo)
++    return answers
++
++
+ def send_coupon(row, code):
+     data = json.dumps(dict(ref=row['ref'],email=row['email'],lang=row['lang'],
+-                           answers=json.loads(row['answers']),promo=code),ensure_ascii=False).encode()
++                           answers=production_answers(row),promo=code),ensure_ascii=False).encode()
+     signature = hmac.digest(KEY_FILE.read_bytes(),data,'sha256').hex()
+     req = Request(BRIDGE,data,{'Content-Type':'application/json','X-MG-Signature':signature})
+     with urlopen(req,timeout=13) as result:
+@@ -87,7 +101,7 @@
+             return f'<input type="hidden" name="{name}" value="{escape(value)}">'
+ 
+         def form(body):
+-            return (f'<form method="post" action="/questionnaire/?lang={lang}">'+
++            return (f'<form method="post" enctype="multipart/form-data" action="/questionnaire/?lang={lang}">'+
+                     hidden('csrf',csrf)+hidden('flow',flow)+hidden('revision',revision)+body+'</form>')
+ 
+         def button(name,label,secondary=False):
+@@ -102,6 +116,7 @@
+             fields += f'<input id="email" name="email" type="email" required maxlength="254" autocomplete="email" value="{email}">'
+             for key,en,zh in app.QUESTIONS:
+                 fields += f'<label for="{key}">{t(en,zh)}</label><textarea id="{key}" name="{key}" rows="3" required maxlength="4000">{escape(values.get(key,""))}</textarea>'
++            fields += '<label for="photo">'+t('Reference photo (optional, one image)','参考照片（可选，最多1张）')+'</label><p id="photo-help">'+t('You can upload a related photo to help make the generated game more accurate. JPEG or PNG, up to 5 MB. Only upload photos you are authorised to share.','你可以上传与之相关的照片，这将使生成的游戏更精确。支持 JPEG 或 PNG，最大5 MB。请仅上传你有权分享的照片。')+'</p><input id="photo" type="file" name="photo" accept="image/jpeg,image/png" aria-describedby="photo-help">'
+             body = switch+f'<p>{t("Tell us about a moment you shared. You can check and edit everything before checkout.","写下你们共同经历的一刻。进入结算前，你可以核对和修改所有答案。")}</p>'
+             body += f'<p class="error" role="alert">{error}</p>'+form(fields+button('review',t('Review answers →','核对答案 →')))
+             return page(1,t('Your shared memory','定制你的回忆密室'),body,'422 Unprocessable Entity' if error else '200 OK')
+@@ -112,13 +127,10 @@
+             return editor({})
+         if method!='POST':
+             return reply('405 Method Not Allowed','Method not allowed')
+-        size = int(env.get('CONTENT_LENGTH') or 0)
+-        if not 0<size<=256000 or env.get('CONTENT_TYPE','').split(';')[0]!='application/x-www-form-urlencoded':
+-            return reply('400 Bad Request','Invalid form')
+-        fields = parse_qs(env['wsgi.input'].read(size).decode(),max_num_fields=15,errors='strict',keep_blank_values=True)
+-        if any(len(v)!=1 for v in fields.values()):
+-            return reply('400 Bad Request','Invalid form')
+-        data = {k:v[0].strip() for k,v in fields.items()}
++        try:
++            data, photo = reference_photo.parse(env)
++        except (ValueError, UnicodeError):
++            return reply('400 Bad Request',t('Unable to read the form or photo. Upload one valid JPEG or PNG up to 5 MB. Your saved order has not changed.','无法读取表单或照片。请上传1张不超过5 MB的有效 JPEG 或 PNG 图片。已保存的订单未改变。'))
+         if (not csrf or not hmac.compare_digest(csrf.encode(),data.get('csrf','').encode())
+                 or env.get('HTTP_SEC_FETCH_SITE')=='cross-site'):
+             return reply('403 Forbidden',t('Reopen the questionnaire.','请重新打开问卷。'))
+@@ -147,13 +159,18 @@
+             answers = {k:data.get(k,'') for k,*_ in app.QUESTIONS}
+             if not accounts.EMAIL.fullmatch(email) or len(email)>254 or any(not a or len(a)>4000 for a in answers.values()):
+                 return editor(data,t('Check the email and all five answers.','请检查邮箱并回答全部五个问题。'))
++            if (photo or reference_photo.get(db,flow)) and len(answers['detail'])>3500:
++                return editor(data,t('With a photo, keep the detail answer under 3,500 characters.','上传照片时，请将细节回答控制在3500字以内。'))
++            if photo:
++                reference_photo.save(db,flow,photo)
+             revision = secrets.token_urlsafe(24)
+             db.execute("""INSERT INTO checkout_orders(flow,owner,revision,updated,lang,email,answers,version,state)
+                 VALUES (?,?,?,?,?,?,?,?,'review') ON CONFLICT(flow) DO UPDATE SET revision=excluded.revision,
+                 updated=excluded.updated,email=excluded.email,answers=excluded.answers,lang=excluded.lang""",
+                 (flow,owner,revision,now,lang,email,json.dumps(answers,ensure_ascii=False),app.FORM))
+             details = [(t('Delivery email','交付邮箱'),email)]+[(t(en,zh),answers[key]) for key,en,zh in app.QUESTIONS]
+-            summary = ''.join(f'<dt>{q}</dt><dd>{escape(a)}</dd>' for q,a in details)
++            photo_note = '<p>'+t('One reference photo is saved for this order.','已为本订单保存1张参考照片。')+'</p>' if reference_photo.get(db,flow) else ''
++            summary = photo_note+''.join(f'<dt>{q}</dt><dd>{escape(a)}</dd>' for q,a in details)
+             controls = button('edit',t('Edit answers','修改答案'),True)+button('confirm',t('Final confirmation & checkout →','最终确认并前往付款 →'))
+             return page(2,t('Check your answers','核对你的答案'),f'<dl>{summary}</dl><p class="review-final-note">'+t('Please check your answers and delivery email carefully. Final confirmation saves and locks these details; you cannot return to edit them. Production starts only after confirmed payment.', '请仔细核对答案和交付邮箱。最终确认后信息将保存并锁定，无法返回修改；确认付款后才会开始制作。')+'</p>'+form('<div class="review-actions">'+controls+'</div>'))
+         if not row:
+@@ -187,8 +204,10 @@
+             text = t('Card payments are paused. A valid full-discount code covers the entire price.','暂未开放银行卡支付。有效的全免券可抵扣全部费用。')
+             if checking:
+                 text = t('We could not confirm the result. Retry with the same code to check this order.','正在核实核销结果。请用同一张券重试，不会重复发单。')
++            snapshot = db.execute('SELECT expected_amount FROM pancake_orders WHERE mode=? AND ref=?',(__import__('os').environ.get('WAFFO_MODE','test'),row['ref'])).fetchone() if pancake_hooks.configured() else None
+             body = checkout_ui.render(row['email'], lang, form, button,
+-                                      enabled=pancake_hooks.configured(), checking=checking, error=error)
++                                      enabled=pancake_hooks.configured(), checking=checking, error=error,
++                                      amount=snapshot[0] if snapshot else '13.00')
+             return page(3,t('Checkout','确认付款'),body,'422 Unprocessable Entity' if error else '200 OK')
+ 
+         if action == 'redeem' and pancake_hooks.status(app, row['ref']) is not None:

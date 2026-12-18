@@ -72,3 +72,26 @@ class JourneyTests(unittest.TestCase):
     def test_csrf_rejected(self):
         self.csrf='wrong'
         self.assertEqual(self.post('review')[0],'403 Forbidden')
+
+    def test_optional_photo_review_and_production_reference(self):
+        import tempfile
+        from PIL import Image
+        from backend.pancake import reference_photo
+        with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ,MG_REFERENCE_PHOTOS=folder):
+            out=io.BytesIO();Image.new('RGB',(3,3),'blue').save(out,format='PNG')
+            values=dict(action='review',flow=self.flow,revision='',csrf=self.csrf,email='buyer@example.invalid',**{k:'Synthetic memory' for k,*_ in self.app.QUESTIONS})
+            body=b''
+            for key,value in values.items():
+                body+=f'--boundary\r\nContent-Disposition: form-data; name="{key}"\r\n\r\n{value}\r\n'.encode()
+            body+=b'--boundary\r\nContent-Disposition: form-data; name="photo"; filename="test.png"\r\nContent-Type: image/png\r\n\r\n'+out.getvalue()+b'\r\n--boundary--\r\n'
+            env={'REQUEST_METHOD':'POST','CONTENT_TYPE':'multipart/form-data; boundary=boundary','CONTENT_LENGTH':str(len(body)),'wsgi.input':io.BytesIO(body),'HTTP_COOKIE':f'__Host-mg-session={self.session}; __Host-mg-csrf={self.csrf}','HTTP_SEC_FETCH_SITE':'same-origin'}
+            response=self.ordering.handle(self.app,env,'en',lambda status,body,headers=():(status,body,headers))
+            self.assertEqual(response[0],'200 OK');self.assertIn('reference photo is saved',response[1])
+            with self.app.connect() as db:
+                row=db.execute('SELECT * FROM checkout_orders WHERE flow=?',(self.flow,)).fetchone()
+                photo=reference_photo.get(db,self.flow);self.assertIsNotNone(photo)
+                self.assertEqual(set(json.loads(row['answers'])),set(k for k,*_ in self.app.QUESTIONS))
+            with patch.dict(sys.modules,{'app':self.app}):
+                answers=self.ordering.production_answers(row)
+            self.assertIn(reference_photo.url(photo),answers['detail'])
+            self.assertEqual(answers['recipient'],'Synthetic memory')

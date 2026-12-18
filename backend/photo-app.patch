@@ -1,0 +1,27 @@
+--- a/app.py
++++ b/app.py
+@@ -2,6 +2,7 @@
+ import accounts
+ import ordering
+ from pancake import hooks as pancake_hooks
++from pancake import reference_photo
+ import sys
+ import gift_orders
+ import studio_queue
+@@ -151,6 +152,16 @@
+         if path != "/questionnaire/":
+             return reply("404 Not Found","Not found")
+         query = decode(env.get("QUERY_STRING",""))
++        if 'photo' in query:
++            result = reference_photo.download(sys.modules[__name__], env, reply)
++            if isinstance(result, bytes):
++                start('200 OK', [('Content-Type','image/jpeg'),('Content-Length',str(len(result))),
++                    ('Cache-Control','private, no-store'),('Referrer-Policy','no-referrer'),
++                    ('X-Content-Type-Options','nosniff'),('X-Robots-Tag','noindex, nofollow'),
++                    ('Content-Security-Policy',"default-src 'none'; sandbox"),
++                    ('Content-Disposition','inline; filename="reference.jpg"')])
++                return [result]
++            return result
+         explicit = query.get("lang")
+         persist = method == "GET" and query.get("set_ui_lang") == "1"
+         lang = ui_language(env, explicit)

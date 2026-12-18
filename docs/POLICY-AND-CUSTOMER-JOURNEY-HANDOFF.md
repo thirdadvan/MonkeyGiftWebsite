@@ -1,3 +1,18 @@
+# Confirmed update — 18 December 2026
+
+This update supersedes conflicting price, delivery, revision and photo decisions below.
+
+- One product, Shared Memory. Overseas GBP13 including applicable tax. China RMB26 via a future coupon arrangement; current card checkout remains GBP, with no automatic currency/geo switching.
+- Aim to send within one hour of successful payment. If not received within 24 hours of successful payment, the customer may request a refund.
+- Deliver a link, QR code and offline version. Hosted access remains 30 days from delivery.
+- One free preference revision requested within 48 hours of delivery; complete within 24 hours of receiving complete revision requirements. Factual/technical remedies remain separate.
+- Optional one JPEG/PNG reference photo. Delete 30 days from upload, not delivery. Do not expose originals in the static website or Git; remove EXIF/GPS metadata. Production receives a private expiring photo reference in the existing detail answer.
+- Individual operator taxation is internal; do not configure an assumed personal income tax percentage as consumer VAT.
+- Old payment snapshots must remain valid; GBP13 applies to newly created payment attempts.
+- Photo download must be verified from the production computer before claiming image-guided generation has been verified. Existing Test payment isolation is unchanged.
+
+---
+
 # Policy and customer journey decisions — 17 December 2026
 
 Prepared for Test deployment. Pull origin before changes; push reviewed source before any server deployment. Preserve partner's account-language updates. Current live checkout remains Sandbox. No production activation is authorised.

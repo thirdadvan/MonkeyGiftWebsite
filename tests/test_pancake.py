@@ -31,7 +31,7 @@ class PancakeTests(unittest.TestCase):
         self.connect=lambda: sqlite3.connect(p/'test.sqlite3',timeout=5)
         self.client=FakeClient();self.service=Payments(self.cfg,self.connect,self.client);self.service.initialize()
         self.service.start('MG-EXAMPLE','owner','buyer@example.invalid','en')
-        self.event=dict(id='PAY_example',eventId='PAY_example',eventType='order.completed',storeId='STO_example',mode='test',data=dict(orderMerchantExternalId='MG-EXAMPLE',orderMetadata={'monkeygiftOrder':'MG-EXAMPLE'},orderId='ORD_example',paymentId='PAY_example',orderStatus='completed',paymentStatus='succeeded',currency='GBP',chargedAmount='12.00',listPrice=dict(subtotal='10.00',total='12.00',taxAmount='2.00',discountAmount='0.00')))
+        self.event=dict(id='PAY_example',eventId='PAY_example',eventType='order.completed',storeId='STO_example',mode='test',data=dict(orderMerchantExternalId='MG-EXAMPLE',orderMetadata={'monkeygiftOrder':'MG-EXAMPLE'},orderId='ORD_example',paymentId='PAY_example',orderStatus='completed',paymentStatus='succeeded',currency='GBP',chargedAmount='13.00',listPrice=dict(subtotal='10.00',total='13.00',taxAmount='3.00',discountAmount='0.00')))
     def signed(self,event=None,timestamp=None):
         raw=json.dumps(self.event if event is None else event,separators=(',',':')).encode()
         t=str(int(time.time()*1000) if timestamp is None else timestamp)
@@ -68,7 +68,7 @@ class PancakeTests(unittest.TestCase):
             self.assertEqual(db.execute("SELECT expected_amount,tax_included FROM pancake_orders WHERE ref='OLD'").fetchone(), ('8.00',0))
         self.service.start('NEW','owner','buyer@example.invalid','en')
         with self.connect() as db:
-            self.assertEqual(db.execute("SELECT expected_amount,tax_included FROM pancake_orders WHERE ref='NEW'").fetchone(), ('12.00',1))
+            self.assertEqual(db.execute("SELECT expected_amount,tax_included FROM pancake_orders WHERE ref='NEW'").fetchone(), ('13.00',1))
 
     def test_failed_payment_no_production(self):
         self.event['data']['paymentStatus']='failed'
@@ -127,7 +127,7 @@ class PancakeTests(unittest.TestCase):
         result=Client(self.cfg,opener).checkout('MG-EXAMPLE','buyer@example.invalid','owner','zh','stable')
         payload=json.loads(seen[0].data)
         self.assertEqual(seen[0].full_url,'https://api.waffo.ai/v1/actions/checkout/create-session')
-        self.assertEqual(payload['priceSnapshot']['amount'],'12.00');self.assertTrue(payload['priceSnapshot']['taxIncluded']);self.assertEqual(payload['language'],'zh-Hans')
+        self.assertEqual(payload['priceSnapshot']['amount'],'13.00');self.assertTrue(payload['priceSnapshot']['taxIncluded']);self.assertEqual(payload['language'],'zh-Hans')
         self.assertEqual(payload['orderMerchantExternalId'],'MG-EXAMPLE');self.assertFalse(payload['allowPromotionCodes'])
     def test_sink_requires_paid_and_matching_environment(self):
         class Sink:
@@ -174,5 +174,13 @@ class HookTests(unittest.TestCase):
             status,headers=hooks.pay(None,row,'owner','en',reply)
             self.assertEqual(status,'303 See Other');self.assertEqual(headers[0][0],'Location')
         self.assertEqual(self.state(),'pending');self.assertEqual(self.count('pancake_outbox'),0)
+
+
+    def test_existing_twelve_pound_snapshot_still_settles(self):
+        with self.connect() as db:
+            db.execute("UPDATE pancake_orders SET expected_amount='12.00',tax_included=1")
+        self.event['data']['chargedAmount']='12.00'
+        self.event['data']['listPrice'].update(subtotal='10.00',total='12.00',taxAmount='2.00')
+        self.assertEqual(self.service.receive(*self.signed()),'paid')
 
 if __name__=='__main__': unittest.main()

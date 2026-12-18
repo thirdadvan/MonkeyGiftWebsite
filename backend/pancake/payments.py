@@ -78,7 +78,7 @@ class Client:
         if len(email.strip()) > 64:
             raise Rejected('Pancake buyerEmail limit is 64 characters')
         payload = {'productId': self.config.product, 'currency': 'GBP',
-                   'priceSnapshot': {'amount': '12.00', 'taxIncluded': True, 'taxCategory': 'digital_goods'},
+                   'priceSnapshot': {'amount': '13.00', 'taxIncluded': True, 'taxCategory': 'digital_goods'},
                    'buyerEmail': email, 'buyerIdentity': owner,
                    'orderMerchantExternalId': ref,
                    'metadata': {'monkeygiftOrder': ref}, 'expiresInSeconds': 1800,
@@ -167,15 +167,15 @@ class Payments:
                     raise Rejected('Order binding changed')
                 if existing['state'] != 'pending':
                     raise Rejected('Order is already settled or held')
-                if existing['expected_amount'] != '12.00' or not existing['tax_included']:
-                    raise Rejected('Price changed; start a new questionnaire order')
                 if existing['checkout_url']:
                     return existing['checkout_url']
+                if existing['expected_amount'] != '13.00' or not existing['tax_included']:
+                    raise Rejected('Price changed; start a new questionnaire order')
                 token = existing['idempotency']
             else:
                 token = hashlib.sha256(f'{self.config.mode}:{self.config.store}:{ref}'.encode()).hexdigest()
                 db.execute('INSERT INTO pancake_orders(ref,mode,owner,email,product,idempotency,expected_amount,tax_included) VALUES(?,?,?,?,?,?,?,?)',
-                           (ref,self.config.mode,owner,email,self.config.product,token,'12.00',1))
+                           (ref,self.config.mode,owner,email,self.config.product,token,'13.00',1))
         # No network operation while holding the SQLite transaction.
         result = self.client.checkout(ref,email,owner,lang,token)
         with closing(self.connect()) as db, db:
