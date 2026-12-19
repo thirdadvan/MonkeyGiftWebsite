@@ -88,6 +88,20 @@ class CatalogueTests(unittest.TestCase):
      self.assertEqual(cat.execute('SELECT count(*) FROM gifts').fetchone()[0],0)
      self.assertEqual(cat.execute('SELECT code FROM gift_states').fetchone()[0],'unavailable')
 
+ def test_card_identity_stays_stable_when_coupon_gets_receipt(self):
+  self.db.row_factory=sqlite3.Row
+  with patch.dict(sys.modules,{'account_language':types.SimpleNamespace(t=lambda x:x,language=contextvars.ContextVar('stable_id_lang',default='en'))}):ready=module('ready_gifts')
+  self.db.execute('DELETE FROM pancake_orders');self.db.execute('DELETE FROM pancake_outbox')
+  self.db.execute("UPDATE checkout_orders SET state='checking'")
+  row=dict(self.db.execute('SELECT ref AS id,state,receipt FROM checkout_orders').fetchone())
+  before=ready.presentation(self.db,'owner',row)['token']
+  row.update(state='paid',receipt='MG-DIFFERENT-PRODUCTION-ID',created_utc='2026-12-19')
+  after=ready.presentation(self.db,'owner',row)['token']
+  self.assertEqual(before,after)
+  html=ready.ticket(row,('Synthetic gift','/play/demo/','/gift/demo/','image/webp'))
+  self.assertIn('id="gift-'+before+'"',html)
+  self.assertIn('/account/gift/'+ready.key(row['id'],row['receipt'])+'/qr',html)
+
 class PresentationTests(CatalogueTests):
  def test_structured_statuses_and_no_duplicate_payment_action(self):
   self.db.row_factory=sqlite3.Row

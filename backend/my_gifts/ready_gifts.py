@@ -78,7 +78,7 @@ def ticket(row, info):
     base = '/account/gift/' + token
     scene = base + '/scene' if mime else '/images/mg-emblem-full-colour.png'
     note = '<p class="payment-note">'+('测试支付 · 未实际扣款' if language.get()=='zh' else 'Test payment · No real charge')+'</p>' if dict(row).get('test_payment') else ''
-    return f'''<li class="gift-ticket is-ready" id="gift-{token}">
+    return f'''<li class="gift-ticket is-ready" id="gift-{key(row['id'], row['id'])}">
 <div class="ticket-scene"><img src="{scene}" alt="" loading="lazy"></div>
 <div class="ticket-body"><span class="gift-status">✓ {t("Gift Ready")}</span>
 {note}<h2>{escape(title)}</h2><small>{escape(row['created_utc'][:10])}</small></div>
@@ -150,4 +150,4 @@ def presentation(db,sub,row,*,sandbox=False,can_resume=False):
             if code=='queued':code='unavailable';action='support';poll=True
     strings=COPY[code]
     return dict(code=code,label=strings[1 if zh else 0],description=strings[3 if zh else 2],
-                note=note,action=action,poll=poll,token=key(row['id'],resolved['receipt'] or row['id']))
+                note=note,action=action,poll=poll,token=key(row['id'],row['id']))
