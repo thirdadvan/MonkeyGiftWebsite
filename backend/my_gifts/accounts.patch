@@ -1,0 +1,92 @@
+--- a/accounts.py
++++ b/accounts.py
+@@ -55,7 +55,7 @@
+     lang = language.get()
+     brand = BRAND.format(lang=lang, label=t("Monkey Gift home"))
+     return f'''<!doctype html><html lang="{'zh-CN' if lang=='zh' else 'en-GB'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+-<title>{escape(t(title))} | Monkey Gift</title><link rel="icon" href="/images/monkey.png"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/account/brand.css?v=gifts1"></head>
++<title>{escape(t(title))} | Monkey Gift</title><link rel="icon" href="/images/monkey.png"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/account/brand.css?v=states4"></head>
+ <body class="account"><header class="account-bar"><div class="wrap">{brand}<div class="account-tools"><a href="/?lang={lang}#gifts">{t("Our gifts")}</a>{controls}</div></div></header>{content}</body></html>'''
+ 
+ 
+@@ -90,51 +90,38 @@
+       LEFT JOIN gift_deliveries d ON d.ref=g.ref LEFT JOIN checkout_orders o ON o.ref=g.ref WHERE g.sub=? ORDER BY s.created_utc DESC""",(user["sub"],))
+     items = []
+     for row in gifts:
+-        info = ready_gifts.lookup(row)
++        resolved=ready_gifts.resolve(db,user['sub'],row)
++        info=ready_gifts.lookup(resolved)
+         if info:
+-            items.append(ready_gifts.ticket(row, info))
++            items.append(ready_gifts.ticket(resolved,info))
+             continue
+-        path = row["game_path"]
+-        ready = path and re.fullmatch(r"/play/[a-zA-Z0-9_-]+/", path)
+-        entry = db.execute('SELECT * FROM sandbox_flows WHERE ref=?',(row['id'],)).fetchone()
++        entry=db.execute('SELECT * FROM sandbox_flows WHERE ref=?',(row['id'],)).fetchone()
++        can_resume=False
+         if entry:
+-            status,resume = owner_entry.status(db,entry,user,language.get())
+-            link = ''
+-            if ready:
+-                status = '测试支付、未实际收款 · 可以游玩' if language.get()=='zh' else 'Test payment · No real charge · Ready to play'
+-                link = f'<a class="button" href="{escape(path)}">{t("Open game →")}</a>'
+-            elif resume:
+-                link = (f'<form method="post" action="/questionnaire/?lang={row["lang"]}&amp;studio=sandbox">'
+-                        f'<input type="hidden" name="csrf" value="{csrf}"><input type="hidden" name="flow" value="{entry["flow"]}">'
+-                        f'<button class="button" name="action" value="resume">{t("Continue checkout →")}</button></form>')
+-            caption = escape(row["id"])+" · "+escape(row["created_utc"][:10])
+-            items.append(f'''<li class="gift-ticket"><div class="ticket-art" aria-hidden="true"></div><div class="ticket-body">
+-<span class="gift-status">{escape(status)}</span><h2>{t("Shared Memory")}</h2><small>{caption}</small>{link}</div></li>''')
+-            continue
+-        status = "Ready to play" if ready else "Questionnaire received"
+-        link = f'<a class="button" href="{escape(path)}">{t("Open game →")}</a>' if ready else ''
+-        caption = row["created_utc"][:10]
+-        if row["state"]:
+-            if not ready:
+-                status = {"waiting":"Awaiting payment","checking":"Confirming your coupon","paid":"Paid · £0 · Sent for production","test":"Test order · £0 · Sent to test queue"}[row["state"]]
+-            if row["state"] in ("waiting","checking"):
+-                link = (f'<form method="post" action="/questionnaire/?lang={row["lang"]}">'
+-                        f'<input type="hidden" name="csrf" value="{csrf}"><input type="hidden" name="flow" value="{row["flow"]}">'
+-                        f'<button class="button" name="action" value="resume">{t("Continue checkout →")}</button></form>')
+-        else:
+-            caption = escape(row["id"]) + " · " + caption
+-        payment_state = pancake_hooks.account_status(db, row["id"])
+-        if payment_state == 'paid' and not ready:
+-            status = "Sandbox payment confirmed · Test queue only"
+-            link = ''
+-        elif payment_state == 'hold' and not ready:
+-            status = "Payment under review · Please contact support"
+-            link = ''
+-        attrs = ""
+-        if not ready and row["state"] == "paid" and row["receipt"]:
+-            attrs = f' id="gift-{ready_gifts.key(row["id"], row["receipt"])}" data-pending'
+-        items.append(f'''<li class="gift-ticket"{attrs}><div class="ticket-art" aria-hidden="true"></div><div class="ticket-body">
+-<span class="gift-status">{t(status)}</span><h2>{t("Shared Memory")}</h2><small>{caption}</small>{link}</div></li>''')
++            _,can_resume=owner_entry.status(db,entry,user,language.get())
++        state=ready_gifts.presentation(db,user['sub'],row,sandbox=bool(entry),can_resume=can_resume)
++        path=row['game_path']
++        legacy_ready=path and re.fullmatch(r"/play/[a-zA-Z0-9_-]+/",path)
++        if legacy_ready and state['code'] not in ('expired','review'):
++            state.update(label=t('Ready to play'),description='',action='play',poll=False)
++        link=''
++        if state['action']=='checkout':
++            studio='&amp;studio=sandbox' if entry else ''
++            link=(f'<form method="post" action="/questionnaire/?lang={row["lang"]}{studio}">'
++                  f'<input type="hidden" name="csrf" value="{csrf}">'
++                  f'<input type="hidden" name="flow" value="{row["flow"]}">'
++                  f'<button class="button" name="action" value="resume">{t("Continue checkout →")}</button></form>')
++        elif state['action']=='play':
++            link=f'<a class="button" href="{escape(path)}">{t("Open game →")}</a>'
++        elif state['action']=='support':
++            label='联系订单支持' if language.get()=='zh' else 'Contact order support'
++            link=f'<a class="button" href="mailto:monkeygift.studio@gmail.com?subject={escape(row["id"])}">{label}</a>'
++        pending=' data-pending' if state['poll'] else ''
++        note=f'<p class="payment-note">{escape(state["note"])}</p>' if state['note'] else ''
++        caption=escape(row['id'])+' · '+escape(row['created_utc'][:10])
++        items.append(f'''<li class="gift-ticket" id="gift-{state['token']}"{pending}><div class="ticket-art" aria-hidden="true"></div><div class="ticket-body">
++<span class="gift-status">{escape(state['label'])}</span><h2>{t('Shared Memory')}</h2>
++<p class="gift-progress" role="status">{escape(state['description'])}</p>{note}<small>{caption}</small>{link}</div></li>''')
+     collection = '<ul class="gift-list">' + ''.join(items) + '</ul>' if items else f'''<section class="empty-gifts">
+ <div><h2>{t("Your first gift goes here.")}</h2><p>{t("Turn a memory you share into a puzzle they can play.")}</p>
+ <a class="button" href="/?lang={language.get()}#gifts">{t("Explore our gifts →")}</a></div><div class="parcel" aria-hidden="true"><i></i></div></section>'''
