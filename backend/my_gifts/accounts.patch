@@ -5,7 +5,7 @@
      brand = BRAND.format(lang=lang, label=t("Monkey Gift home"))
      return f'''<!doctype html><html lang="{'zh-CN' if lang=='zh' else 'en-GB'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 -<title>{escape(t(title))} | Monkey Gift</title><link rel="icon" href="/images/monkey.png"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/account/brand.css?v=gifts1"></head>
-+<title>{escape(t(title))} | Monkey Gift</title><link rel="icon" href="/images/monkey.png"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/account/brand.css?v=states4"></head>
++<title>{escape(t(title))} | Monkey Gift</title><link rel="icon" href="/images/monkey.png"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/account/brand.css?v=cards5"></head>
  <body class="account"><header class="account-bar"><div class="wrap">{brand}<div class="account-tools"><a href="/?lang={lang}#gifts">{t("Our gifts")}</a>{controls}</div></div></header>{content}</body></html>'''
  
  
@@ -86,7 +86,7 @@
 +        caption=escape(row['id'])+' · '+escape(row['created_utc'][:10])
 +        items.append(f'''<li class="gift-ticket" id="gift-{state['token']}"{pending}><div class="ticket-art" aria-hidden="true"></div><div class="ticket-body">
 +<span class="gift-status">{escape(state['label'])}</span><h2>{t('Shared Memory')}</h2>
-+<p class="gift-progress" role="status">{escape(state['description'])}</p>{note}<small>{caption}</small>{link}</div></li>''')
++<p class="gift-progress" role="status">{escape(state['description'])}</p>{note}<small>{caption}</small></div><div class="ticket-actions">{link}</div></li>''')
      collection = '<ul class="gift-list">' + ''.join(items) + '</ul>' if items else f'''<section class="empty-gifts">
  <div><h2>{t("Your first gift goes here.")}</h2><p>{t("Turn a memory you share into a puzzle they can play.")}</p>
  <a class="button" href="/?lang={language.get()}#gifts">{t("Explore our gifts →")}</a></div><div class="parcel" aria-hidden="true"><i></i></div></section>'''

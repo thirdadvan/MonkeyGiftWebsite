@@ -1,2 +1,23 @@
 body.account .gift-ticket .gift-status{font-size:14px;line-height:1.5;max-width:100%;white-space:normal}body.account .gift-ticket .payment-note{font-size:14px;line-height:1.6;font-weight:400;color:#735b66;margin:8px 0 0}
 body.account .gift-ticket .gift-progress{font-size:15px;line-height:1.65;font-weight:400;margin:8px 0 12px;max-width:46em}body.account .gift-ticket .ticket-body h2{font-size:clamp(24px,3vw,36px);line-height:1.25;letter-spacing:-.02em;margin:12px 0}body.account .gift-ticket small{font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+
+/* One shared card frame; equal rows grow together when text wraps. */
+body.account .gift-list{grid-auto-rows:1fr;align-items:stretch}
+body.account .gift-ticket{grid-template-columns:31% minmax(0,1fr) 220px;align-items:center;min-height:250px;height:100%}
+body.account .gift-ticket .ticket-art,body.account .gift-ticket .ticket-scene{align-self:stretch;min-height:0;aspect-ratio:auto;border-right:2px dashed var(--ink)}
+body.account .gift-ticket .ticket-art{background:var(--cream) url('/images/mg-emblem-full-colour.png') center/65% auto no-repeat}
+body.account .gift-ticket .ticket-body{min-width:0;padding:24px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+body.account .gift-ticket .ticket-body h2{font-size:clamp(24px,2.5vw,32px)}
+body.account .gift-ticket .ticket-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-self:center;width:100%;padding:24px 24px 24px 0}
+body.account .gift-ticket .ticket-actions:empty{visibility:hidden}
+body.account .gift-ticket .ticket-actions form{margin:0;min-width:0;width:100%}
+body.account .gift-ticket .ticket-actions .button{display:flex;width:100%;min-height:46px;margin:0;padding:12px 14px;font-size:15px;line-height:1.4;white-space:normal;text-align:center}
+@media(max-width:800px){
+ body.account .gift-ticket{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;min-height:0;align-items:stretch}
+ body.account .gift-ticket .ticket-art,body.account .gift-ticket .ticket-scene{width:100%;aspect-ratio:16/9;min-height:0;border-right:0;border-bottom:2px dashed var(--ink)}
+ body.account .gift-ticket .ticket-art{background-size:auto 75%}
+ body.account .gift-ticket .ticket-body{padding:20px}
+ body.account .gift-ticket .ticket-actions{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 20px 20px;gap:10px}
+ body.account .gift-ticket .ticket-actions form,body.account .gift-ticket .ticket-actions>a:only-child{grid-column:1/-1}
+ body.account .gift-ticket .ticket-actions .button{padding:11px 8px;font-size:14px}
+}
