@@ -15,6 +15,7 @@ import tarfile
 import tempfile
 import time
 import urllib.request
+import urllib.error
 
 BEFORE={
  'forms/accounts.py':'78c7161e8c44299bb1c01f1a1b24956e24edf798cb5a2bfd957ab6e22d2ee2e2',
@@ -42,6 +43,24 @@ def build(baseline,output):
    member=tarfile.TarInfo(n);member.size=len(v);member.mode=0o644;tar.addfile(member,io.BytesIO(v))
  print('Built display-only bundle',output,'from',commit)
 def run(*cmd):subprocess.run(cmd,check=True)
+def wait_for_account(timeout=30):
+ """systemctl start can return before Gunicorn binds its socket."""
+ deadline=time.monotonic()+timeout
+ last=None
+ while time.monotonic()<deadline:
+  try:
+   with urllib.request.urlopen('http://127.0.0.1:9463/account/sign-in?lang=en',timeout=2) as response:
+    if response.status==200:return
+    raise RuntimeError('Unexpected account HTTP status: '+str(response.status))
+  except urllib.error.HTTPError as error:
+   if error.code not in (502,503,504):
+    raise RuntimeError('Account application health check returned HTTP '+str(error.code)) from error
+   last=error
+  except (urllib.error.URLError,OSError) as error:
+   last=error
+  time.sleep(.5)
+ raise RuntimeError('Account service did not become ready within '+str(timeout)+' seconds; deployment will roll back') from last
+
 def install(archive):
  assert os.geteuid()==0,'Run with sudo'
  roots={'forms':Path('/opt/monkeygift-forms'),'ready':Path('/opt/monkeygift-ready')}
@@ -83,8 +102,7 @@ def install(archive):
     assert db.execute("SELECT 1 FROM sqlite_master WHERE name='gift_states'").fetchone(),'Missing display metadata'
     count=db.execute('SELECT count(*) FROM gifts').fetchone()[0]
    run('systemctl','start',forms)
-   with urllib.request.urlopen('http://127.0.0.1:9463/account/sign-in?lang=en',timeout=10) as response:
-    assert response.status==200,'Account health check failed'
+   wait_for_account()
    if timer_active:run('systemctl','start',timer)
   except BaseException:
    subprocess.run(['systemctl','stop',timer,sync,forms])
